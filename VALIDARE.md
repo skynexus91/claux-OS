@@ -18,6 +18,12 @@ Pregătirea mediului a inclus Debian WSL 2, QEMU cu KVM și OVMF. O interogare W
 
 Snapshotul pentru imagini este `731e5bc69928d0eebb2892748636986f08071edc`. Au trecut 11 teste, lansarea unui proces Linux și proba de navigare Qt prin semnalele folosite de SDL. Turul conține 22 de capturi din aplicația rulată, cu prima pornire, profilul Demo, limba română și engleză, precum și cadre la 720p și 1080p. Navigarea la SuperTuxKart a schimbat imaginea principală. Testele QEMU din tabelul anterior aparțin imaginilor de bază.
 
+## Probe pe snapshoturile intermediare x64
+
+- `731e5bc`, USB emulat BIOS, alegerea Romana. S-a confirmat `LANG=ro_RO.UTF-8`, launcherul în română, trecerea la Xfce și revenirea. Calamares a afișat româna ca limbă selectată și a tradus pașii. Mesajele Debian și unele butoane Qt din launcher au rămas în engleză.
+- `cf2e646`, USB emulat UEFI, alegerea English. S-a confirmat `LANG=en_US.UTF-8`, launcherul și Calamares în engleză. Thwaite a pornit din launcher prin RetroArch/FCEUmm și a răspuns la Start trimis de tastatură. Jocul a afișat meniul de jucători. QEMU a prezentat discul de test gol de 32 GiB ca `/dev/vda`, separat de USB-ul emulat.
+- În chroot-ul amd64, comenzile de versiune sau ajutor au pornit RetroArch, Dolphin, DOSBox, MAME, Mednafen, Mupen64Plus, DeSmuME CLI, Stella și PCSX-R. Această probă stabilește pornirea binarului. Jocurile de pe fiecare platformă necesită o probă separată.
+
 ## Emulatoare pentru imaginea x64
 
 Direcția actuală pentru livrare este Debian 13 amd64 cu Xfce. Tabelul separă pachetele Debian configurate pentru build de emulatorul cerut atunci când există o alternativă. Verificarea unui pachet instalat, deschiderea lui și rularea unui joc se raportează individual.
@@ -36,18 +42,16 @@ Direcția actuală pentru livrare este Debian 13 amd64 cu Xfce. Tabelul separă 
 
 [Licențele nucleelor Libretro](https://docs.libretro.com/development/licenses/) · [Modulele Mednafen](https://mednafen.github.io/documentation/).
 
-Cele cinci jocuri aprobate sunt Tobu Tobu Girl, Thwaite, RetroArch 2048 și edițiile Android SuperTuxKart și Mindustry. MIT și CC BY 4.0 se aplică sursei, respectiv activelor Tobu Tobu Girl. Thwaite v0.04 este GPL-3.0-or-later. Core-ul 2048 este publicat cu Unlicense. Thwaite și 2048 au trecut 360 de cadre și au produs capturi din RetroArch în chroot-ul amd64. Au fost testate ecranele de pornire. ROM-ul oficial Tobu Tobu Girl a fost verificat prin SHA-256 și a rulat 360 de cadre în RetroArch cu mGBA pe amd64, până la ecranul de pornire. Pentru o ediție Android, trebuie verificate ABI-ul APK, sesiunea Wayland, driverul binder, accelerarea și intrarea de la controller. Până la o probă reușită, Android nu apare ca funcție verificată. [Tangram Games](https://github.com/SimonLarsen/tobutobugirl) · [Thwaite](https://github.com/pinobatch/thwaite-nes/tree/v0.04) · [Libretro 2048](https://github.com/libretro/libretro-2048) · [Waydroid pe Debian](https://docs.waydro.id/usage/install-on-desktops).
+Cele cinci jocuri aprobate sunt Tobu Tobu Girl, Thwaite, RetroArch 2048 și edițiile Android SuperTuxKart și Mindustry. MIT și CC BY 4.0 se aplică sursei, respectiv activelor Tobu Tobu Girl. Thwaite v0.04 este GPL-3.0-or-later. Core-ul 2048 este publicat cu Unlicense. Thwaite și 2048 au trecut 360 de cadre și au produs capturi din RetroArch în chroot-ul amd64. Au fost testate ecranele de pornire. ROM-ul oficial Tobu Tobu Girl a fost verificat prin SHA-256 și a rulat 360 de cadre în RetroArch cu mGBA pe amd64, până la genericul de introducere. Pentru o ediție Android, trebuie verificate ABI-ul APK, sesiunea Wayland, driverul binder, accelerarea și intrarea de la controller. Mindustry 8-fdroid-160.8 declară ABI x86_64. Gazda WSL de test nu expune dispozitive binder, iar Waydroid și niciun APK nu au fost validate în acest preview. [Tangram Games](https://github.com/SimonLarsen/tobutobugirl) · [Thwaite](https://github.com/pinobatch/thwaite-nes/tree/v0.04) · [Libretro 2048](https://github.com/libretro/libretro-2048) · [Waydroid pe Debian](https://docs.waydro.id/usage/install-on-desktops) · [Mindustry în F-Droid](https://f-droid.org/packages/io.anuke.mindustry/).
 
 ## Matrice pentru validarea de producție
 
 | Flux | Verificare cerută |
 | --- | --- |
 | Debian 13 amd64 Live | BIOS și UEFI, apoi Live USB pe PC-uri x64 reprezentative. Confirmă launcherul, GPU, rețeaua și audio. |
-| Debian 12 i386 Live | VM cu procesor i686 fără long mode, apoi hardware i386 real cu PAE. Confirmă Xfce, Qt6 și arhitectura pachetelor. |
 | Calamares | Instalează exclusiv pe un disc virtual gol. Scoate ISO-ul, repornește și validează autentificarea, Xfce și launcherul. Repetă pe BIOS și UEFI pentru amd64. |
 | Actualizare și recuperare | După instalare, verifică actualizarea APT și repornirea. Verifică restaurarea fișierelor dintr-un backup pe disc virtual și accesul de recuperare din Live. |
 | Magazin și jocuri | Joc Linux local, executabil Windows de test prin UMU, câte un titlu deținut în Steam, Epic și GOG. Validează prefixul, rularea și salvarea după repornire. |
-| i386 și jocuri | Validează un titlu nativ i386 și un titlu de test cu un core RetroArch disponibil. Califică separat fiecare core și titlu. |
 | Controllere | Testează USB, Bluetooth și receptor 2,4 GHz, reconectare, remapare și doi jucători. |
 | Desktop și controller | Validează trecerea din launcher în Xfce și revenirea. Repetă navigarea cu tastatură, mouse și controller. |
 | Grafică per joc | Verifică Gamescope FSR 1 pe Vulkan disponibil și pornirea directă când lipsește. Probează FSR/XeSS în jocurile care le expun. Probează ANR FG pe GPU acceptat și confirmă că ANR SR/RR sunt indisponibile în preview. |
