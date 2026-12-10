@@ -28,7 +28,7 @@ Lucrează numai în repo-ul ClauxOS, aflat local în subfolderul ClauxOS din pro
 | --- | --- |
 | Debian, testele Python | 11/11 pe Debian și Windows în sursele curente. Sunt incluse cinci cazuri de rutare și compatibilitate grafică. Acoperă clasificarea hardware/limitele FPS, prioritatea preferințelor, persistența JSON, integritatea BIOS și evitarea suprascrierii, intrările native/Steam și separarea prefixurilor UMU. |
 | Debian, testul Qt și lansarea nativă | Scriptul scripts/test-linux.sh a ieșit cu succes. Marcajul CLAUX_NATIVE_SMOKE_OK confirmă lansarea unui proces nativ real. |
-| Verificare vizuală | Launcherul în română a fost inspectat. S-au testat adăugarea unui joc, păstrarea profilului de performanță și deschiderea destinațiilor Sony. Captura launcher-review.png a rămas în spațiul local de implementare. |
+| Verificare vizuală | Identitatea CLAUX și biblioteca cu imagini au fost verificate din aplicația rulată la 720p și 1080p, în română și engleză. Turul local are 22 de capturi. Au fost testate navigarea între jocuri, adăugarea și deschiderea profilului de joc. |
 | Executabil Windows prin UMU | Chatul de implementare consemnează o rulare reușită în WSL, cu prefix distinct și marcaj de succes. Calificarea grafică și autentificarea în magazine rămân deschise. |
 | QEMU și Calamares | Uneltele QEMU, OVMF și pachetul de configurare Calamares au fost identificate. Există o captură UEFI preliminară. Preview-ul de bază amd64 a ajuns la launcher în BIOS și UEFI de pe USB emulat. Calamares a finalizat instalarea de bază pe un disc virtual BIOS de 32 GiB. VM a pornit fără ISO până la ecranul LightDM. Debian 12 i386 a ajuns la launcher în BIOS pe KVM, cu long mode dezactivat. |
 | Build Live amd64/i386 | Launcherul a trecut testul offscreen din chroot-ul amd64. În i386, instalarea explicită a modulului QtQuick 6.4 a rezolvat eroarea de încărcare, iar fereastra a raportat starea FullScreen. Bootul și instalarea se urmăresc în matricea de validare. |
@@ -44,6 +44,10 @@ Lucrează numai în repo-ul ClauxOS, aflat local în subfolderul ClauxOS din pro
 | Captura Qt a întâlnit erori QML cu obiectul backend nul și AttributeError la grabWindow pe QWindow. O tentativă X11 separată a întâlnit un socket deja ocupat. | Verifică reproducerea în pornirea și închiderea normală. Corectează durata de viață a backendului dacă avertismentele persistă. Folosește o captură compatibilă cu tipul ferestrei și serverul grafic existent. |
 | O probă de checksum a căutat smoke.iso cu CR final în nume. O probă QEMU preliminară a expirat. O inspecție timpurie nu găsea încă launcherul în chroot. | Verifică fișierele shell și argumentele pentru LF. Pentru imaginea finală, validează SHA-256, conținutul squashfs, launcherul și intrările BIOS/UEFI. Tratează expirarea QEMU ca test fără rezultat până la o reluare cu log. |
 | Verificările WSL s-au lovit de Wsl/Service/WSAETIMEDOUT. | Identifică buildurile încă active și citește logurile și artefactele înainte de reluare. Evită oprirea globală a WSL cât timp poate găzdui un build activ. Folosește un director distinct pe un sistem de fișiere Linux dacă trebuie reluat. |
+
+## Snapshotul preview pentru build
+
+Buildul preview pornește de la `731e5bc69928d0eebb2892748636986f08071edc`. Include identitatea vizuală CLAUX, navigarea axată pe jocuri, limba inițială preluată de la sesiune și două intrări de limbă în meniul Live. Starea separată a verificărilor pentru acest snapshot este în [VALIDARE.md](VALIDARE.md).
 
 ## Reluarea verificărilor
 

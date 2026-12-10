@@ -14,6 +14,10 @@
 
 Pregătirea mediului a inclus Debian WSL 2, QEMU cu KVM și OVMF. O interogare WSL a expirat în timpul buildurilor concurente. Mediul a redevenit accesibil și buildurile au continuat. Fotografia de referință nu a putut fi identificată în materialul salvat, iar paleta rămâne provizorie.
 
+## Launcher cu identitatea CLAUX și imagini bilingve
+
+Snapshotul pentru imagini este `731e5bc69928d0eebb2892748636986f08071edc`. Au trecut 11 teste, lansarea unui proces Linux și proba de navigare Qt prin semnalele folosite de SDL. Turul conține 22 de capturi din aplicația rulată, cu prima pornire, profilul Demo, limba română și engleză, precum și cadre la 720p și 1080p. Navigarea la SuperTuxKart a schimbat imaginea principală. Testele QEMU din tabelul anterior aparțin imaginilor de bază.
+
 ## Matrice pentru validarea de producție
 
 | Flux | Verificare cerută |

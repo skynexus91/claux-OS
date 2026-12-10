@@ -71,6 +71,10 @@ Secțiunea include RetroArch pentru PS1 și opțiunile PCSX-R, DuckStation, PCSX
 - PlayStation Plus Cloud Streaming folosește clientul PC oficial pentru Windows și abonamentul Premium în regiunile acceptate. Scurtătura duce la documentația Sony. Streamingul pe ClauxOS rămâne nevalidat. [Suport PlayStation Plus](https://www.playstation.com/en-us/support/subscriptions/)
 - Remote Play redă de pe propria consolă PS4 sau PS5. Clientul oficial de desktop este pentru Windows și macOS. Scurtătura duce la ghidul Sony. [Suport Remote Play](https://www.playstation.com/en-us/support/games/playstation-remote-play-on-pc-and-mac/)
 
+## Launcher și limbă Live
+
+Launcherul pornește pe ecran complet și afișează biblioteca și jocurile recente. Imaginea selectată urmează focusul, iar opțiunea de reducere a mișcării dezactivează tranzițiile. Comanda Desktop deschide accesul la Xfce. În meniul de pornire Live alege English sau Romana. La prima pornire launcherul ia limba din sesiune, iar apoi folosește preferința profilului. Probele Calamares sunt raportate separat în matrice.
+
 ## Profiluri, diagnostic și BIOS
 
 Biblioteca cere un profil la prima lansare și permite schimbarea modului și limitei FPS după aceea. Preferințele sunt în `${XDG_CONFIG_HOME:-$HOME/.config}/clauxos/launcher.json`. Launcherul scrie limba și profilul ales. Pentru configurarea avansată, închide launcherul înainte de editare. Cheia `settings` conține setări după numele profilului. Configurația de mai jos folosește profilul implicit.
@@ -94,4 +98,4 @@ Biblioteca cere un profil la prima lansare și permite schimbarea modului și li
 - BIOS Manager este disponibil din launcher și prin linia de comandă cu `python3 -m clauxos.bios FIȘIER --manifest manifest.json`. Manifestul local de încredere mapează SHA-256 la nume. Pentru import adaugă `--destination DIRECTOR --confirm SHA256`. Managerul verifică din nou conținutul și publică fișierul fără suprascriere. Acceptă o cale locală, USB sau volum montat. Folosește BIOS-uri pe care ai dreptul să le utilizezi. Imaginea nu include BIOS sau ROM.
 - Din meniul Social, Discord se deschide în clientul instalat sau în pagina oficială, iar Facebook și X se deschid în browser. Comutarea între joc și aceste aplicații se face prin Xfce.
 
-Detaliile de verificare și condițiile de promovare sunt în `VALIDARE.md`. Sursele și documentația sunt publicate pe GitHub ca preview. Release-ul de producție și imaginile distribuibile rămân condiționate de validare.
+Detaliile de verificare și condițiile de promovare sunt în `VALIDARE.md`. Sursele și documentația sunt publicate pe GitHub ca preview. Imaginile 0.3 sunt preview. Calificarea pentru producție depinde de probele rămase în matrice.
