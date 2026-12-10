@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ClauxOS Launcher
+Name[ro]=Interfață ClauxOS
+Exec=/usr/local/bin/clauxos
+Terminal=false
+Categories=Game;

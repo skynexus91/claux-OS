@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.iso
+*.vhdx
+*.qcow2
+build/

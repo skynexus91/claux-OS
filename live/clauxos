@@ -1,0 +1,4 @@
+#!/bin/sh
+cd /opt/clauxos || exit 1
+export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
+exec /usr/bin/python3 -m clauxos.launcher "$@"

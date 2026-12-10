@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+# Debian ships these packages as downloaders. Keep the separately downloaded
+# Broadcom extracts out of the media.
+for package in firmware-b43-installer firmware-b43legacy-installer firmware-b43-lpphy-installer; do
+    if dpkg-query -W "$package" >/dev/null 2>&1; then
+        dpkg --purge "$package"
+    fi
+done
+rm -rf -- /lib/firmware/b43 /lib/firmware/b43legacy
