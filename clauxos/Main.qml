@@ -219,11 +219,15 @@ ApplicationWindow {
             const profile = claux.game_profile(title)
             gameMode.currentIndex = Math.max(0, gameMode.model.indexOf(profile.mode))
             gameFps.currentIndex = Math.max(0, gameFps.values.indexOf(profile.fps))
+            gameGraphics.currentIndex = Math.max(0, gameGraphics.values.indexOf(profile.graphics))
+            gameAnr.currentIndex = Math.max(0, gameAnr.values.indexOf(profile.anr))
             open()
         }
 
         onAccepted: {
             claux.set_game_profile(gameTitle, gameMode.currentText, gameFps.values[gameFps.currentIndex])
+            claux.set_game_graphics(gameTitle, gameGraphics.values[gameGraphics.currentIndex],
+                                    gameAnr.values[gameAnr.currentIndex])
             if (startAfter) claux.launch_game(gameTitle)
         }
         ColumnLayout {
@@ -238,6 +242,27 @@ ApplicationWindow {
                     if (value === 0) return window.romanian ? "Nelimitat" : "Unlimited"
                     return value + " FPS"
                 })
+            }
+            Label { text: window.romanian ? "Scalare grafică" : "Graphics scaling" }
+            ComboBox {
+                id: gameGraphics
+                property var values: ["default", "gamescope-fsr1", "game-fsr", "game-xess"]
+                model: [window.romanian ? "Setarea jocului" : "Game default", "Gamescope FSR 1",
+                        window.romanian ? "FSR din joc" : "In-game FSR",
+                        window.romanian ? "XeSS din joc" : "In-game XeSS"]
+            }
+            Label { text: "Apex ANR FG (beta)" }
+            ComboBox {
+                id: gameAnr
+                property var values: ["off", "dxgi", "winmm"]
+                model: [window.romanian ? "Dezactivat" : "Off", "Proton / dxgi", "Proton / winmm"]
+            }
+            Label {
+                text: window.romanian ? "ANR SR și RR nu sunt disponibile." : "ANR SR and RR are unavailable."
+            }
+            Button {
+                text: window.romanian ? "Ghid oficial ANR" : "Official ANR setup"
+                onClicked: claux.open("ANR Setup")
             }
         }
     }
@@ -376,7 +401,8 @@ ApplicationWindow {
             font.pixelSize: 44
         }
         Label {
-            text: claux.model + "  /  " + claux.account + "  /  " + claux.mode
+            text: (claux.model || ((window.romanian ? "PC · nivel estimat " : "PC · inferred tier ") + claux.tier_name))
+                + "  /  " + claux.account + "  /  " + claux.mode
             color: "#f6c1ac"
             font.pixelSize: 20
         }

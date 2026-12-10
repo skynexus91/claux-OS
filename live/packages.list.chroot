@@ -30,3 +30,4 @@ grub-efi-amd64-bin
 efibootmgr
 mangohud
 flatpak
+pciutils

@@ -54,9 +54,12 @@ install -Dm644 "$source_dir/live/clauxos.desktop" "$root/etc/xdg/autostart/claux
 install -Dm644 "$source_dir/live/clauxos.desktop" "$root/usr/share/applications/clauxos.desktop"
 install -d "$root/opt/clauxos/clauxos"
 install -m644 "$source_dir"/clauxos/{*.py,Main.qml} "$root/opt/clauxos/clauxos/"
-install -Dm755 "$source_dir/live/0900-remove-downloaded-firmware.hook.chroot"     config/hooks/live/0900-remove-downloaded-firmware.hook.chroot
+install -Dm755 "$source_dir/live/0900-remove-downloaded-firmware.hook.chroot" \
+    config/hooks/live/0900-remove-downloaded-firmware.hook.chroot
 lb build
 name=ClauxOS-0.3-preview-$architecture.iso
-install -m644 "live-image-$architecture.hybrid.iso" "$output_dir/$name.part"
+dd if="live-image-$architecture.hybrid.iso" of="$output_dir/$name.part" \
+    bs=2M conv=fsync status=progress
+chmod 644 "$output_dir/$name.part"
 mv -- "$output_dir/$name.part" "$output_dir/$name"
 (cd "$output_dir"; sha256sum "$name" > "$name.sha256"; sha256sum -c "$name.sha256")

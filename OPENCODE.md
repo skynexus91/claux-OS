@@ -2,7 +2,7 @@
 
 ## Scop și bază de lucru
 
-ClauxOS 0.3 Developer Preview este un sistem Live USB pentru gaming, cu interfață de consolă, profiluri locale și instalator grafic. Primul dispozitiv țintă este Intel Core i3-6100U cu 16 GB RAM. Ramura principală publică sursele, launcherul, configurația Live, scripturile, testele și documentația de preview. Commitul 5446a2c reprezintă baza de implementare. Stadiul de mai jos reflectă dovezile disponibile la 10 decembrie 2026.
+ClauxOS 0.3 Developer Preview este un sistem Live USB pentru gaming, cu interfață de consolă, profiluri locale și instalator grafic. Produsul vizează PC-uri x64 și x86 compatibile. Modurile de consolă și desktop pun accent pe accesibilitate cu controllerul și, respectiv, tastatură și mouse. Hardware-ul comercial CLAUX poate primi preseturi OEM separate. Ramura principală publică sursele, launcherul, configurația Live, scripturile, testele și documentația de preview. Commitul 5446a2c reprezintă baza de implementare. Stadiul de mai jos reflectă dovezile disponibile la 10 decembrie 2026.
 
 Lucrează numai în repo-ul ClauxOS, aflat local în subfolderul ClauxOS din proiectul-gazdă. Lasă fișierele Meridian și celelalte proiecte intacte. Verifică mai întâi starea Git și a proceselor de build existente. Păstrează schimbările realizate în paralel. Pentru fiecare problemă reprodusă, aplică o corecție țintită, păstrează compatibilitatea cu datele existente și rulează din nou testul afectat. Confirmă întregul flux înainte de livrare.
 
@@ -11,11 +11,12 @@ Lucrează numai în repo-ul ClauxOS, aflat local în subfolderul ClauxOS din pro
 | Domeniu | Cerințe și criterii |
 | --- | --- |
 | Sistem Live | Debian 13 amd64, Xfce, launcher Qt6/QML fullscreen, română și engleză. În QEMU verifică BIOS și UEFI, USB emulat, sesiunea grafică, limba, launcherul și instalarea Calamares pe disc virtual gol. Scoate mediul Live și confirmă pornirea de pe disc. Separat, Debian 12 i386 cu nucleu i686 PAE și BIOS. |
-| Hardware | Pe dispozitivul țintă verifică pornirea de pe stick, video, audio, rețea, Bluetooth și consum. Califică Intel, AMD și NVIDIA pe configurații concrete. Înregistrează modelul, driverul și rezultatul. |
-| Interfață și profiluri | Cont local offline, schimbare și eliminare cont, setări per cont și per joc, păstrarea setărilor după repornire. Aplică paleta doar după ce referința vizuală poate fi identificată fără ambiguitate. |
+| Hardware | Pe PC-uri reprezentative și pe fiecare model comercial identificat verifică pornirea de pe stick, video, audio, rețea, Bluetooth și consum. Califică Intel, AMD și NVIDIA pe configurații concrete. Înregistrează modelul, driverul și rezultatul. |
+| Interfață și profiluri | În pornirea implicită afișează launcherul fullscreen, cu acces clar la Xfce și întoarcere din bara de activități sau Alt+Tab. Cont local offline, schimbare și eliminare cont, setări per cont și per joc, păstrarea setărilor după repornire. Aplică paleta doar după ce referința vizuală poate fi identificată fără ambiguitate. |
 | Gamepad | Navigare completă, remapare și asignare jucători. Probează USB, Bluetooth și receptor de 2,4 GHz, reconectare și doi jucători simultan. |
 | Performanță | Claux X pentru 2c/4t și 4c/8t, limită reglabilă 30–60 FPS. X Pro pentru configurații peste 4c/8t și sub 6 nuclee, limită 60 FPS. X Pro X pentru 6+ nuclee, cu valori peste 60 FPS și opțiune nelimitată. Înregistrează comportamentul configurațiilor de margine. |
 | AutoPilot și resurse | Eco, Balanced, Performance, Maximum FPS și Auto. Preferința manuală per joc are prioritate. În Maximum FPS, limitează launcherul la 30 FPS cât este vizibil și suspendă randarea cât este ascuns. Preview-ul ascunde fereastra în timpul procesului urmărit. Limitarea la 30 FPS cât fereastra este vizibilă și suspendarea efectivă a randării cer implementare sau măsurători suplimentare. Măsoară CPU/GPU/RAM, temperatură și baterie, folosind PSI, zram și cgroups unde sunt disponibile. Confirmă prioritatea jocului și funcționarea serviciilor esențiale. |
+| Grafică per joc | Califică scalarea Gamescope FSR 1 pe un GPU Vulkan acceptat, FSR/XeSS din titluri compatibile și funcționarea fără compositor. ANR FG beta cere instalare oficială manuală și GPU acceptat. Verifică separat ANR SR/RR când sunt disponibile de la Apex. |
 | Jocuri și magazine | Verifică un joc nativ, UMU-Proton, Steam și câte un titlu deținut în Epic și GOG prin clienții potriviți. Confirmă argumentele, prefixurile separate per profil/joc și salvările după repornire. Califică separat emulatoarele și fiecare core/titlu i386. |
 | BIOS Manager | Identificare SHA-256, confirmare, refuz la modificare sau suprascriere, import local/USB și din volume de rețea. Califică separat accesul prin serviciile cloud aprobate și verifică folosirea fișierului în emulator. Distribuie numai conținut permis. |
 | Servicii | Cloud gaming, Remote Play, sincronizarea salvărilor și achievements prin servicii aprobate. Probează autentificarea, salvările și revenirea la joc. În Maximum FPS validează un apel Discord și mesageria. Facebook și X folosesc destinații oficiale. Telemetria externă necesită opțiune explicită. |
@@ -25,11 +26,11 @@ Lucrează numai în repo-ul ClauxOS, aflat local în subfolderul ClauxOS din pro
 
 | Probă | Rezultat observat |
 | --- | --- |
-| Debian, testele Python | 6/6, repetat în chatul de implementare și confirmat în chatul de predare. Acoperă clasificarea hardware/limitele FPS, prioritatea preferințelor, persistența JSON, integritatea BIOS și evitarea suprascrierii, intrările native/Steam și separarea prefixurilor UMU. |
+| Debian, testele Python | 11/11 pe Debian și Windows în sursele curente. Sunt incluse cinci cazuri de rutare și compatibilitate grafică. Acoperă clasificarea hardware/limitele FPS, prioritatea preferințelor, persistența JSON, integritatea BIOS și evitarea suprascrierii, intrările native/Steam și separarea prefixurilor UMU. |
 | Debian, testul Qt și lansarea nativă | Scriptul scripts/test-linux.sh a ieșit cu succes. Marcajul CLAUX_NATIVE_SMOKE_OK confirmă lansarea unui proces nativ real. |
 | Verificare vizuală | Launcherul în română a fost inspectat. S-au testat adăugarea unui joc, păstrarea profilului de performanță și deschiderea destinațiilor Sony. Captura launcher-review.png a rămas în spațiul local de implementare. |
 | Executabil Windows prin UMU | Chatul de implementare consemnează o rulare reușită în WSL, cu prefix distinct și marcaj de succes. Calificarea grafică și autentificarea în magazine rămân deschise. |
-| QEMU și Calamares | Uneltele QEMU, OVMF și pachetul de configurare Calamares au fost identificate. Există o captură UEFI preliminară. Pornirea imaginii finale, instalarea și repornirea nu sunt confirmate în istoricul disponibil. |
+| QEMU și Calamares | Uneltele QEMU, OVMF și pachetul de configurare Calamares au fost identificate. Există o captură UEFI preliminară. Preview-ul de bază amd64 a ajuns la launcher în BIOS și UEFI de pe USB emulat. Calamares a început instalarea pe un disc virtual nou în BIOS. Rezultatul final se consemnează în VALIDARE.md. |
 | Build Live amd64/i386 | Launcherul a trecut testul offscreen din chroot-ul amd64. În i386, instalarea explicită a modulului QtQuick 6.4 a rezolvat eroarea de încărcare, iar fereastra a raportat starea FullScreen. Bootul și instalarea se urmăresc în matricea de validare. |
 | Git | Sursele și rezultatele verificate sunt publicate pe main ca preview. Un release de producție cere trecerea criteriilor din matricea de validare. |
 
@@ -50,7 +51,7 @@ Lucrează numai în repo-ul ClauxOS, aflat local în subfolderul ClauxOS din pro
 2. Rulează **bash scripts/test-linux.sh** în Debian de la rădăcina repo-ului. Pentru proba Windows folosește **bash scripts/test-windows.sh**, după pregătirea UMU, D-Bus și MinGW. Păstrează ieșirea brută local.
 3. Urmează comenzile de build din README pentru amd64 și i386. Verifică fiecare imagine cu **sha256sum -c** și **scripts/verify-iso.sh**. Verifică și configurația aplicată în imaginea extrasă.
 4. Folosește **scripts/boot-vm.sh** și, unde este util, **scripts/check-vm.py**. Înregistrează separat BIOS, UEFI, USB emulat, Calamares și pornirea fără ISO după instalare. Repetă i386 într-un profil fără long mode.
-5. După validarea VM, califică stickul pe hardware-ul țintă. Completează apoi verificările pentru magazine, controllere, performanță, cloud, recuperare și telemetrie. Pentru fiecare probă notează platforma, comanda, commitul, rezultatul și dovada.
+5. După validarea VM, califică stickul pe PC-uri x86/x64 reprezentative și pe modelele CLAUX disponibile. Completează apoi verificările pentru magazine, controllere, performanță, cloud, recuperare și telemetrie. Pentru fiecare probă notează platforma, comanda, commitul, rezultatul și dovada.
 6. Livrează codul verificat, raportul cu probe trecute, eșuate și în așteptare, plus imaginea și suma ei după validare. Păstrează capturile, ISO-urile, discurile virtuale, pachetele descărcate și datele de cont în afara codului publicat.
 
 ## Istoric și surse

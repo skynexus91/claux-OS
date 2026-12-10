@@ -28,6 +28,9 @@ def main():
         launcher.set_game_profile("Native smoke test", "Balanced", 45)
         if launcher.game_profile("Native smoke test") != {"mode": "Balanced", "fps": 45}:
             raise RuntimeError("Game profile did not preserve the manual choice")
+        launcher.set_game_graphics("Native smoke test", "game-xess", "off")
+        if Launcher().game_profile("Native smoke test").get("graphics") != "game-xess":
+            raise RuntimeError("Graphics preference did not persist")
         launcher.launch_game("Native smoke test")
         if not launcher.game.waitForFinished(10000):
             raise RuntimeError(launcher.game.errorString())

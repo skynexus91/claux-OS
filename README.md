@@ -1,10 +1,10 @@
 # ClauxOS 0.3 Preview
 
-ClauxOS pornește într-o sesiune Xfce cu launcher Qt6/QML. Launcherul are interfață în română și engleză, profiluri offline, bibliotecă configurabilă, diagnostic și acces la clienți și pagini oficiale. Aceasta este o etapă de validare locală.
+ClauxOS este conceput pentru PC-uri x64 și x86 compatibile. Sesiunea Debian/Xfce pornește cu launcherul Qt6/QML pe tot ecranul pentru navigare cu controllerul. Alege Desktop pentru Xfce cu tastatură și mouse. Revino prin Alt+Tab sau prin butonul ClauxOS 0.3 din bara Xfce. Dacă ai închis launcherul, pornește-l din meniul Aplicații. Launcherul are interfață în română și engleză, profiluri offline, bibliotecă configurabilă, diagnostic și acces la clienți și pagini oficiale. Aceasta este o etapă de validare locală.
 
 ## Stadiu verificat
 
-ClauxOS 0.3 este în stadiu de preview. Șase teste unitare și testele Qt, lansare Linux și lansare Windows prin UMU-Proton au trecut în Debian 13 pe WSL 2. A trecut și încărcarea launcherului din sistemul de fișiere amd64 pregătit pentru imagine. Bootul Live, instalarea pe disc virtual și repornirea rămân criterii de validare. Matricea din [VALIDARE.md](VALIDARE.md) consemnează rezultatele pe fiecare flux.
+ClauxOS 0.3 este în stadiu de preview. Unsprezece teste unitare și testele Qt, lansare Linux și lansare Windows prin UMU-Proton au trecut în Debian 13 pe WSL 2. A trecut și încărcarea launcherului din sistemul de fișiere amd64 pregătit pentru imagine. ISO-ul amd64 de bază a ajuns la launcher de pe USB emulat în QEMU, în BIOS și UEFI. Buildurile de bază și noile setări grafice sunt verificate separat. Matricea din [VALIDARE.md](VALIDARE.md) consemnează rezultatele pe fiecare flux.
 
 ## Construire și verificare
 
@@ -12,7 +12,7 @@ Gazdă de build Debian 13 amd64, acces root și director de build pe un sistem d
 
 ```sh
 sudo apt install live-build debootstrap xorriso squashfs-tools grub-pc-bin \
-  grub-efi-amd64-bin isolinux syslinux-common qemu-system-x86 ovmf
+  grub-efi-amd64-bin isolinux syslinux-common qemu-system-x86 qemu-utils ovmf
 sudo bash scripts/build-iso.sh /var/tmp/claux-amd64 "$PWD/build" amd64
 sudo bash scripts/build-iso.sh /var/tmp/claux-i386 "$PWD/build" i386
 (cd build && sha256sum -c *.iso.sha256)
@@ -21,7 +21,7 @@ bash scripts/boot-vm.sh build/ClauxOS-0.3-preview-amd64.iso uefi
 bash scripts/boot-vm.sh build/ClauxOS-0.3-preview-i386.iso i386
 ```
 
-Imaginea amd64 folosește Debian 13 și include boot Live pentru BIOS și UEFI. Imaginea i386 folosește Debian 12, rulează în mod BIOS și vizează procesoare i686 cu PAE. Pentru un test pe i3-6100U, folosește imaginea amd64. Compară SHA-256 înainte să scrii ISO-ul ca imagine pe un stick USB, verifică unitatea selectată și pornește mai întâi sesiunea Live. Instalarea și repornirea trebuie verificate pe un disc virtual nou înainte de instalarea pe hardware real.
+Imaginea amd64 folosește Debian 13 și include boot Live pentru BIOS și UEFI. Imaginea i386 folosește Debian 12, rulează în mod BIOS și vizează procesoare i686 cu PAE. Pentru PC-uri x86 cu procesor i686/PAE folosește i386 în BIOS. Pentru PC-uri x64 folosește amd64 cu BIOS sau UEFI. Pentru probleme la pornirea Live, meniul Debian include intrarea fail-safe. Validarea UEFI din QEMU folosește OVMF fără Secure Boot. Aplicațiile și driverele pot cere extensii CPU, GPU ori firmware suplimentare. Pragurile RAM și de stocare pentru hardware fizic rămân de calificat. Compară SHA-256 înainte să scrii ISO-ul ca imagine pe un stick USB, verifică unitatea selectată și pornește mai întâi sesiunea Live. Instalarea și repornirea trebuie verificate pe un disc virtual nou înainte de instalarea pe hardware real.
 
 Pentru boot de pe USB emulat adaugă `CLAUX_VM_MEDIA=usb`. Pentru instalare creează un disc virtual cu `qemu-img create -f qcow2 claux-test.qcow2 32G` și transmite-l ca al treilea argument scriptului VM. După instalare, înlocuiește calea ISO cu `-` pentru boot de pe disc. Pentru UEFI, păstrează același fișier NVRAM prin `CLAUX_OVMF_VARS`.
 
@@ -43,6 +43,22 @@ Din Biblioteca locală poți adăuga jocuri Linux, Steam și Windows. Pentru Ste
 - Pentru Epic, GOG și Amazon folosește Heroic. Lutris este o opțiune pentru alte biblioteci și instalatoare compatibile. Pe amd64 poți instala clienții prin Flatpak sau din sursele proiectelor lor. Launcherul caută întâi binarul din PATH, apoi aplicația Flatpak, apoi deschide pagina oficială.
 - Pentru un executabil Windows local pe amd64, instalează separat [pachetele UMU pentru Debian 13](https://github.com/Open-Wine-Components/umu-launcher/releases). Pachetele UMU pentru Debian 13 cer biblioteci Debian i386 pe gazda amd64. Opțiunea `proton` din intrare permite un nume sau o cale acceptată de UMU. UMU poate descărca runtime-ul și Proton la prima rulare. Prefixurile sunt sub `${XDG_DATA_HOME:-$HOME/.local/share}/clauxos/prefixes`, cu un director distinct pentru fiecare combinație profil–joc.
 - Suportul pentru un joc Windows depinde de tehnologiile grafice, de anti-cheat, de DRM, de client și de configurație. Varianta i386 vizează jocuri Linux i386 și emulare unde există pachete compatibile. UMU-Proton este disponibil în fluxul amd64.
+
+## Grafică per joc
+
+Din Biblioteca locală deschide profilul unui joc. Alege **Gamescope FSR 1** pentru un joc Linux sau un executabil Windows lansat direct prin UMU. Pe Debian 13, Gamescope este opțional din trixie-backports, cu aria contrib activată. Pe Debian 12 este disponibil în arhiva Bookworm. Instalează și vulkan-tools. Launcherul verifică sesiunea X11/Wayland, GPU-ul Vulkan raportat și opțiunile versiunii Gamescope înainte de a porni compositorul. Folosește o rezoluție de intrare de aproximativ două treimi din dimensiunile ecranului. Dacă verificarea preliminară eșuează, jocul pornește direct. Dacă Gamescope se închide cu eroare, poți relansa cu setarea grafică implicită. Pentru Steam, setează Gamescope în opțiunile fiecărui joc. [Valve Gamescope](https://github.com/ValveSoftware/gamescope) · [Pachete Debian Gamescope](https://packages.debian.org/search?keywords=gamescope)
+
+Alegerea **FSR din joc** sau **XeSS din joc** se păstrează în profil. Activează apoi tehnologia din setările titlului, dacă jocul, placa video și driverul o expun. FSR 1 din Gamescope este scalare spațială. Suportul pentru generare de cadre se verifică separat, pe joc și GPU. [AMD FSR](https://gpuopen.com/fidelityfx-superresolution/) · [Intel XeSS](https://game.intel.com/us/xess-enabled-games/)
+
+**Apex ANR FG** este beta și pornește dezactivat. Pentru un joc compatibil în UMU, urmează instalarea Apex separat și selectează în profil varianta dxgi sau winmm indicată de Apex. Launcherul cere un GPU din familiile acceptate, identificat prin PCI, și verifică existența fișierelor instalate local înainte de a seta override-ul numai pentru acel proces. Pe sisteme cu mai multe GPU-uri verifică placa folosită de joc. Pentru Steam folosește opțiunile de lansare indicate de Apex. ANR SR și RR apar ca indisponibile. [Apex Compute ANR](https://github.com/apex-compute/ANR)
+
+## Niveluri, FPS și resurse
+
+- Pe PC, nivelul este estimat din topologia CPU. Claux X acoperă configurațiile 2c/4t și 4c/8t, cu valori 30, 40, 45, 50 și 60 FPS. X Pro este nivelul peste 4c/8t și sub 6 nuclee, cu maxim 60 FPS. X Pro X începe la 6 nuclee și adaugă 90, 120, 144 FPS și pornirea fără plafon adăugat de ClauxOS. Nivelul estimat nu identifică un model vândut. Un preset OEM explicit poate fi ales prin fișierul de sistem /etc/clauxos/model pentru hardware CLAUX calificat.
+- Valoarea configurată se aplică prin Gamescope -r unde wrapperul funcționează, sau MangoHud unde poate fi injectat. În Gamescope mai vechi, -r configurează refresh-ul de joc, iar efectul se măsoară cu VSync. Pentru jocuri, clienți și API-uri care controlează singure ritmul, măsoară FPS și timpii de cadru în joc. 60+ este o setare disponibilă pe nivelul superior, nu o performanță garantată.
+- Cu systemd user, D-Bus și cgroup v2, profilul rulează jocul în scope. Eco setează CPUWeight și IOWeight la 50/50, Performance la 200/150, Maximum FPS la 400/200. Balanced folosește valorile sistemului. Auto alege Eco pe baterie sau la o temperatură citită de cel puțin 85 °C și Balanced în rest. Preferința manuală per joc are prioritate asupra profilului. Fără prerechizitele scope-ului, jocul pornește direct.
+- Jocul poate cere opțional MemoryHigh în MiB din profilul avansat. MemoryHigh solicită recuperare și poate încetini procesul înaintea presiunii severe. Launcherul citește PSI, memoria disponibilă și prezența zram. Pachetul Debian furnizează zram. Diagnosticarea și preferința DRI_PRIME sunt implementate. Reglarea dinamică a frecvențelor, a zram sau redistribuirea automată a memoriei pe baza PSI rămân de calificat.
+- În Maximum FPS, preview-ul ascunde fereastra cât rulează procesul urmărit și păstrează serviciile desktop. Plafonul aprobat de 30 FPS cât launcherul este vizibil și măsurarea suspendării randării când este ascuns rămân criterii de acceptare.
 
 ## PlayStation
 

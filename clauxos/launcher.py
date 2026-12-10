@@ -18,8 +18,9 @@ except ModuleNotFoundError as error:
 
 from .core import (
     bios_digest, cpu_topology, diagnostic, effective_mode, fps_options, hardware_tier,
-    import_bios, save_json, scope_properties,
+    import_bios, read, save_json, scope_properties,
 )
+from .graphics import ANR_OPTIONS, GRAPHICS_OPTIONS, anr_override, graphics_plan, run_probe, supported_anr_gpu
 from .library import controller_role, launch_command, load_games, parse_games
 
 
@@ -48,6 +49,7 @@ APPS = {
     "DOSBox": ("dosbox", [], "https://www.dosbox.com/"),
     "PCSX2": ("pcsx2", [], "https://pcsx2.net/"),
     "PPSSPP": ("PPSSPPSDL", [], "https://www.ppsspp.org/"),
+    "ANR Setup": (None, [], "https://github.com/apex-compute/ANR#anr-fg-beta"),
     "PS Plus": (None, [], "https://www.playstation.com/en-us/support/subscriptions/"),
     "PS Remote Play": (None, [], "https://www.playstation.com/en-us/support/games/playstation-remote-play-on-pc-and-mac/"),
     "PS Account": (None, [], "https://www.playstation.com/en-us/support/account/"),
@@ -74,10 +76,13 @@ class Launcher(QObject):
         self.state = {"locale": "ro", "current": "Player", "profiles": {"Player": "Auto"}}
         if self.state_path.exists():
             self.state.update(json.loads(self.state_path.read_text(encoding="utf-8")))
-        self.tier = hardware_tier(*cpu_topology())
+        sold_model = read("/etc/clauxos/model")
+        self.sold_model = sold_model if sold_model in ("Claux X", "Claux X Pro", "Claux X Pro X") else ""
+        self.tier = self.sold_model or hardware_tier(*cpu_topology())
         self.pending_bios = None
         self.game = QProcess(self)
-        self.game.finished.connect(lambda *_: self.suspend_rendering.emit(False))
+        self.using_gamescope = False
+        self.game.finished.connect(self.game_finished)
         self.game.errorOccurred.connect(self.game_error)
 
     @Property(str, notify=changed)
@@ -98,6 +103,10 @@ class Launcher(QObject):
 
     @Property(str, constant=True)
     def model(self):
+        return self.sold_model
+
+    @Property(str, constant=True)
+    def tier_name(self):
         return self.tier
 
     def commit(self):
@@ -186,6 +195,15 @@ class Launcher(QObject):
         settings["fps"] = None if fps == -1 else fps
         self.commit()
 
+    @Slot(str, str, str)
+    def set_game_graphics(self, title, graphics, anr):
+        if title not in self.games or graphics not in GRAPHICS_OPTIONS or anr not in ANR_OPTIONS:
+            return
+        profile = self.state.setdefault("settings", {}).setdefault(self.account, {})
+        settings = profile.setdefault("games", {}).setdefault(title, {})
+        settings.update(graphics=graphics, anr=anr)
+        self.commit()
+
     @Slot(str)
     def launch_game(self, title):
         try:
@@ -195,7 +213,7 @@ class Launcher(QObject):
             self.report_ready.emit(str(error))
             return
         self.launch(executable, args, title, environment,
-                    cwd=Path(game.target).parent if game.runner != "steam" else None)
+                    cwd=Path(game.target).parent if game.runner != "steam" else None, game=game)
 
     @Slot(str, str, result=str)
     def inspect_bios(self, source, manifest_path):
@@ -232,6 +250,15 @@ class Launcher(QObject):
     def report(self):
         self.report_ready.emit(json.dumps(diagnostic(), indent=2))
 
+    def game_finished(self, exit_code, _status):
+        self.suspend_rendering.emit(False)
+        if self.using_gamescope and exit_code:
+            self.report_ready.emit(
+                "Gamescope s-a închis cu eroare. Poți relansa jocul cu setarea grafică implicită."
+                if self.locale == "ro" else "Gamescope exited with an error. Retry with Game default graphics."
+            )
+        self.using_gamescope = False
+
     def game_error(self, _error):
         self.suspend_rendering.emit(False)
         self.report_ready.emit(self.game.errorString())
@@ -259,7 +286,7 @@ class Launcher(QObject):
             return
         self.launch(executable, args)
 
-    def launch(self, executable, args, title=None, overrides=None, *, cwd=None):
+    def launch(self, executable, args, title=None, overrides=None, *, cwd=None, game=None):
         if self.game.state() != QProcess.ProcessState.NotRunning:
             self.report_ready.emit("A gaming client is already running")
             return
@@ -268,16 +295,45 @@ class Launcher(QObject):
         mode = effective_mode(game_settings.get("mode"), self.mode, on_battery=status["battery"],
                               hot=(status["temperature_c"] or 0) >= 85)
         fps = game_settings.get("fps")
+        fps = fps if fps in fps_options(self.tier) else None
         overlay = shutil.which("mangohud")
+        opt_in_fsr = game_settings.get("graphics") == "gamescope-fsr1" and shutil.which("gamescope")
+        graphics_probe = run_probe("vulkaninfo", "--summary") if opt_in_fsr else ""
+        gamescope_help = run_probe("gamescope", "--help") if graphics_probe else ""
+        screen = QGuiApplication.primaryScreen()
+        size = (screen.size().width(), screen.size().height()) if screen else (1280, 720)
+        executable, args, wrapped, notice = graphics_plan(
+            game, game_settings, executable, args, size, fps,
+            direct_display=bool(os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")),
+            vulkan_summary=graphics_probe, gamescope_help=gamescope_help,
+        )
+        if notice:
+            self.report_ready.emit(
+                "Gamescope FSR 1 indisponibil. Jocul va porni fără filtrul FSR."
+                if self.locale == "ro" else "Gamescope FSR 1 unavailable. Starting without the FSR filter."
+            )
         environment = QProcessEnvironment.systemEnvironment()
         for key, value in (overrides or {}).items():
             environment.insert(key, value)
         gpu = game_settings.get("mesa_gpu")
         if type(gpu) is int and 0 <= gpu <= 8:
             environment.insert("DRI_PRIME", str(gpu))
-        if fps in fps_options(self.tier) and fps and overlay:
+        anr = game_settings.get("anr", "off")
+        if anr != "off":
+            valve = read("/sys/class/dmi/id/sys_vendor").lower() == "valve"
+            eligible = supported_anr_gpu(run_probe("lspci", "-Dnn"), valve)
+            override, anr_notice = anr_override(anr, game, eligible, environment.value("WINEDLLOVERRIDES"))
+            if anr_notice:
+                self.report_ready.emit(
+                    "ANR FG beta nu a fost aplicat. Verifică GPU-ul, runtime-ul și instalarea oficială."
+                    if self.locale == "ro" else "ANR FG beta was skipped. Check the GPU, runner and official setup."
+                )
+            elif override:
+                environment.insert("WINEDLLOVERRIDES", override)
+        if fps and overlay and not wrapped and (game is None or game.runner != "steam"):
             environment.insert("MANGOHUD_CONFIG", f"fps_limit={fps},no_display")
             executable, args = overlay, [executable, *args]
+        self.using_gamescope = wrapped
         self.game.setWorkingDirectory(str(cwd) if cwd is not None else "")
         self.game.setProcessEnvironment(environment)
         properties = scope_properties(mode, game_settings.get("memory_high_mib"))
@@ -341,7 +397,9 @@ def main():
         QTimer.singleShot(200, app.quit)
     else:
         start_controller(launcher)
-    return app.exec()
+    status = app.exec()
+    del engine
+    return status
 
 
 if __name__ == "__main__":

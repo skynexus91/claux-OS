@@ -23,3 +23,5 @@ zram-tools
 retroarch
 grub2-common
 grub-pc-bin
+pciutils
+vulkan-tools
