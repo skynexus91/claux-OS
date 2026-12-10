@@ -284,7 +284,7 @@ ApplicationWindow {
         ColumnLayout {
             ComboBox {
                 id: storeApps
-                model: ["Steam", "Heroic", "Lutris", "PlayStation", "RetroArch", "Dolphin", "DOSBox"]
+                model: ["Steam", "Heroic", "Lutris", "PlayStation", "RetroArch", "Dolphin", "DOSBox", "MAME", "Stella"]
                 Layout.preferredWidth: window.px(360)
             }
             Button { text: window.translate("Deschide", "Open"); onClicked: window.openStore() }

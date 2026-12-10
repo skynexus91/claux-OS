@@ -6,3 +6,4 @@
 live/clauxos text eol=lf
 *.hook.binary text eol=lf
 *.hook.chroot text eol=lf
+*.list.chroot text eol=lf

@@ -42,4 +42,22 @@ if [[ "$name" == *amd64* ]]; then
     grep -F 'ClauxOS Live - Romana' "$menu_dir/grub.cfg"
     grep -F 'locales=ro_RO.UTF-8,en_US.UTF-8' "$menu_dir/grub.cfg"
 fi
+if [[ -n "${CLAUX_SOURCE_REVISION:-}" ]]; then
+    test "$(read_live etc/clauxos/source-revision)" = "$CLAUX_SOURCE_REVISION"
+fi
+if [[ "$name" == *amd64* ]]; then
+    xorriso -osirrox on -indev "$iso" -extract /live/filesystem.packages "$menu_dir/packages"
+    awk '{print $1}' "$menu_dir/packages" > "$menu_dir/package-names"
+    while IFS= read -r package; do
+        [[ -z "$package" ]] || grep -Fxq "$package" "$menu_dir/package-names"
+    done < "$src/live/packages.list.chroot"
+    if [[ "${CLAUX_EXPECT_BUNDLED_GAMES:-0}" == 1 ]]; then
+        read_live usr/share/clauxos/games/SHA256SUMS > "$menu_dir/game-hashes"
+        test "$(wc -l < "$menu_dir/game-hashes")" -eq 3
+        while read -r hash asset; do
+            test "$(read_live "usr/share/clauxos/games/$asset" | sha256sum | cut -d' ' -f1)" = "$hash"
+        done < "$menu_dir/game-hashes"
+        read_live usr/share/doc/clauxos-games/README
+    fi
+fi
 echo "ClauxOS live files match the source."

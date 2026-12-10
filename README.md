@@ -71,6 +71,14 @@ Secțiunea include RetroArch pentru PS1 și opțiunile PCSX-R, DuckStation, PCSX
 - PlayStation Plus Cloud Streaming folosește clientul PC oficial pentru Windows și abonamentul Premium în regiunile acceptate. Scurtătura duce la documentația Sony. Streamingul pe ClauxOS rămâne nevalidat. [Suport PlayStation Plus](https://www.playstation.com/en-us/support/subscriptions/)
 - Remote Play redă de pe propria consolă PS4 sau PS5. Clientul oficial de desktop este pentru Windows și macOS. Scurtătura duce la ghidul Sony. [Suport Remote Play](https://www.playstation.com/en-us/support/games/playstation-remote-play-on-pc-and-mac/)
 
+Pentru livrarea curentă se construiește imaginea x64 Debian 13. Configurația i386 rămâne în repository ca istoric de dezvoltare. Vezi [matricea emulatoarelor și a jocurilor aprobate](VALIDARE.md#emulatoare-pentru-imaginea-x64).
+
+Pentru buildul cu jocuri, setează `CLAUX_GAME_DOWNLOADS` la un director cu fișierele upstream de mai jos. Buildul folosește GCC, make și antetele libc pe gazda Debian. `scripts/stage-games.sh` verifică SHA-256 înainte de compilare și include arhivele sursă, licențele și sumele binare în sistemul Live.
+
+- `thwaite.nes` și `thwaite-source.tar.gz`. [ROM v0.04](https://github.com/pinobatch/thwaite-nes/releases/download/v0.04/thwaite.nes) · [Sursa exactă](https://codeload.github.com/pinobatch/thwaite-nes/tar.gz/ccd27ccbe3e201755b86c1b5f932b2e11ba74110)
+- `2048-source.tar.gz`. [Sursa Libretro 2048](https://codeload.github.com/libretro/libretro-2048/tar.gz/39333f7b13dc4daea7c151d9c38d22b961246343)
+- `fceumm-source.tar.gz`. [Sursa FCEUmm](https://codeload.github.com/libretro/libretro-fceumm/tar.gz/fb919fb6fa881aaa6279b765d480220579e5c606)
+
 ## Launcher și limbă Live
 
 Launcherul pornește pe ecran complet și afișează biblioteca și jocurile recente. Imaginea selectată urmează focusul, iar opțiunea de reducere a mișcării dezactivează tranzițiile. Comanda Desktop deschide accesul la Xfce. În meniul de pornire Live alege English sau Romana. La prima pornire launcherul ia limba din sesiune, iar apoi folosește preferința profilului. Probele Calamares sunt raportate separat în matrice.

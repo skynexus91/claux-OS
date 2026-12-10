@@ -58,6 +58,14 @@ install -Dm755 "$source_dir/live/0900-remove-downloaded-firmware.hook.chroot" \
     config/hooks/live/0900-remove-downloaded-firmware.hook.chroot
 install -Dm755 "$source_dir/live/0905-live-languages.hook.binary" \
     config/hooks/live/0905-live-languages.hook.binary
+revision=${CLAUX_SOURCE_REVISION:-$(git -C "$source_dir" rev-parse --verify HEAD 2>/dev/null || true)}
+if [[ "$revision" =~ ^[0-9a-f]{40}$ ]]; then
+    install -d "$root/etc/clauxos"
+    printf '%s\n' "$revision" > "$root/etc/clauxos/source-revision"
+fi
+if [[ "$architecture" == amd64 && -n "${CLAUX_GAME_DOWNLOADS:-}" ]]; then
+    bash "$source_dir/scripts/stage-games.sh" "$root" "$CLAUX_GAME_DOWNLOADS"
+fi
 lb build
 name=ClauxOS-0.3-preview-$architecture.iso
 dd if="live-image-$architecture.hybrid.iso" of="$output_dir/$name.part" \

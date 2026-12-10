@@ -45,6 +45,10 @@ Lucrează numai în repo-ul ClauxOS, aflat local în subfolderul ClauxOS din pro
 | O probă de checksum a căutat smoke.iso cu CR final în nume. O probă QEMU preliminară a expirat. O inspecție timpurie nu găsea încă launcherul în chroot. | Verifică fișierele shell și argumentele pentru LF. Pentru imaginea finală, validează SHA-256, conținutul squashfs, launcherul și intrările BIOS/UEFI. Tratează expirarea QEMU ca test fără rezultat până la o reluare cu log. |
 | Verificările WSL s-au lovit de Wsl/Service/WSAETIMEDOUT. | Identifică buildurile încă active și citește logurile și artefactele înainte de reluare. Evită oprirea globală a WSL cât timp poate găzdui un build activ. Folosește un director distinct pe un sistem de fișiere Linux dacă trebuie reluat. |
 
+## Direcția curentă de livrare
+
+Livrează un singur ISO x64 Debian 13 cu Xfce, USB BIOS și UEFI și alegere English/Romana. Proiectul păstrează traseul istoric i386. Folosește [matricea curentă](VALIDARE.md#emulatoare-pentru-imaginea-x64) pentru pachetele emulatoarelor, verificarea jocurilor și cerințele Waydroid. Separă conținutul verificat din ISO de țintele experimentale.
+
 ## Snapshotul preview pentru build
 
 Buildul preview pornește de la `731e5bc69928d0eebb2892748636986f08071edc`. Include identitatea vizuală CLAUX, navigarea axată pe jocuri, limba inițială preluată de la sesiune și două intrări de limbă în meniul Live. Starea separată a verificărilor pentru acest snapshot este în [VALIDARE.md](VALIDARE.md).

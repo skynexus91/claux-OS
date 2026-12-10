@@ -47,6 +47,8 @@ APPS = {
     "Vita3K": ("Vita3K", [], "https://vita3k.org/"),
     "Dolphin": ("dolphin-emu", [], "https://dolphin-emu.org/download/"),
     "DOSBox": ("dosbox", [], "https://www.dosbox.com/"),
+    "MAME": ("/usr/games/mame", [], "https://www.mamedev.org/"),
+    "Stella": ("stella", [], "https://stella-emu.github.io/"),
     "PCSX2": ("pcsx2", [], "https://pcsx2.net/"),
     "PPSSPP": ("PPSSPPSDL", [], "https://www.ppsspp.org/"),
     "ANR Setup": (None, [], "https://github.com/apex-compute/ANR#anr-fg-beta"),
@@ -161,10 +163,15 @@ class Launcher(QObject):
     def profile_settings(self):
         return self.state.get("settings", {}).get(self.account, {})
 
+    def game_library(self):
+        system = load_games(Path("/usr/share/clauxos/games.json"))
+        local = load_games(self.state_path.with_name("games.json"))
+        return system | local
+
     @Property("QStringList", notify=changed)
     def games(self):
         try:
-            return list(load_games(self.state_path.with_name("games.json")))
+            return list(self.game_library())
         except (OSError, ValueError, KeyError, TypeError):
             return []
 
@@ -251,7 +258,7 @@ class Launcher(QObject):
     @Slot(str)
     def launch_game(self, title):
         try:
-            game = load_games(self.state_path.with_name("games.json"))[title]
+            game = self.game_library()[title]
             executable, args, environment = launch_command(game, self.data_path, self.account, title)
         except (KeyError, OSError, RuntimeError, ValueError) as error:
             self.report_ready.emit(str(error))

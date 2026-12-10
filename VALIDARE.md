@@ -18,6 +18,26 @@ Pregătirea mediului a inclus Debian WSL 2, QEMU cu KVM și OVMF. O interogare W
 
 Snapshotul pentru imagini este `731e5bc69928d0eebb2892748636986f08071edc`. Au trecut 11 teste, lansarea unui proces Linux și proba de navigare Qt prin semnalele folosite de SDL. Turul conține 22 de capturi din aplicația rulată, cu prima pornire, profilul Demo, limba română și engleză, precum și cadre la 720p și 1080p. Navigarea la SuperTuxKart a schimbat imaginea principală. Testele QEMU din tabelul anterior aparțin imaginilor de bază.
 
+## Emulatoare pentru imaginea x64
+
+Direcția actuală pentru livrare este Debian 13 amd64 cu Xfce. Tabelul separă pachetele Debian configurate pentru build de emulatorul cerut atunci când există o alternativă. Verificarea unui pachet instalat, deschiderea lui și rularea unui joc se raportează individual.
+
+| Sisteme | Pachet Debian configurat sau candidat | Excepții |
+| --- | --- | --- |
+| NES, SNES | FCEUmm, Nestopia și bsnes-mercury | FCEUmm a încărcat Thwaite în RetroArch, în chroot. Snes9x are termeni necomerciali. |
+| Nintendo 64 | Mupen64Plus cu pluginurile SDL, RSP HLE și Glide64mk2 | Compatibilitatea pe joc necesită probe. |
+| Game Boy, GBC, GBA | RetroArch cu mGBA | Fără BIOS distribuit. |
+| DS, 3DS | DeSmuME CLI pentru DS | melonDS și Azahar rămân de integrat. |
+| GameCube, Wii | Dolphin | Wii U și Switch necesită validarea separată a unui emulator. Cemu nu este în lista Debian folosită. |
+| Xbox, Xbox 360 | xemu și Xenia sunt ținte | Necesită pachete validate. Xenia pe Linux sau Proton rămâne experimental. |
+| PlayStation | PCSX-R pentru PS1 | DuckStation, PCSX2 x64, RPCS3 și shadPS4 nu sunt incluse prin lista Debian configurată. shadPS4 este experimental. |
+| Sega | Mednafen pentru Genesis și Saturn | Genesis Plus GX, PicoDrive și Flycast nu sunt incluse prin lista de pachete. SG-1000, Master System, Game Gear, Sega CD, 32X și Dreamcast necesită validare distinctă. |
+| Arcade, Neo Geo, Atari, PC Engine, DOS | MAME, Stella, Mednafen și DOSBox | MAME pentru Neo Geo depinde de ROM-uri și BIOS compatibile. FBNeo și nucleele Beetle dedicate rămân de integrat. |
+
+[Licențele nucleelor Libretro](https://docs.libretro.com/development/licenses/) · [Modulele Mednafen](https://mednafen.github.io/documentation/).
+
+Cele cinci jocuri aprobate sunt Tobu Tobu Girl, Thwaite, RetroArch 2048 și edițiile Android SuperTuxKart și Mindustry. MIT și CC BY 4.0 se aplică sursei, respectiv activelor Tobu Tobu Girl. Thwaite v0.04 este GPL-3.0-or-later. Core-ul 2048 este publicat cu Unlicense. Thwaite și 2048 au trecut 360 de cadre și au produs capturi din RetroArch în chroot-ul amd64. Au fost testate ecranele de pornire. Tobu Tobu Girl rămâne în așteptarea unui ROM oficial verificat și a probei mGBA. Pentru o ediție Android, trebuie verificate ABI-ul APK, sesiunea Wayland, driverul binder, accelerarea și intrarea de la controller. Până la o probă reușită, Android nu apare ca funcție verificată. [Tangram Games](https://github.com/SimonLarsen/tobutobugirl) · [Thwaite](https://github.com/pinobatch/thwaite-nes/tree/v0.04) · [Libretro 2048](https://github.com/libretro/libretro-2048) · [Waydroid pe Debian](https://docs.waydro.id/usage/install-on-desktops).
+
 ## Matrice pentru validarea de producție
 
 | Flux | Verificare cerută |
