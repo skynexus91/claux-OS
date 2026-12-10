@@ -4,7 +4,11 @@ ClauxOS este conceput pentru PC-uri x64 și x86 compatibile. Sesiunea Debian/Xfc
 
 ## Stadiu verificat
 
-ClauxOS 0.3 este în stadiu de preview. Unsprezece teste unitare și testele Qt, lansare Linux și lansare Windows prin UMU-Proton au trecut în Debian 13 pe WSL 2. A trecut și încărcarea launcherului din sistemul de fișiere amd64 pregătit pentru imagine. ISO-ul amd64 de bază a ajuns la launcher de pe USB emulat în QEMU, în BIOS și UEFI. Buildurile de bază și noile setări grafice sunt verificate separat. Matricea din [VALIDARE.md](VALIDARE.md) consemnează rezultatele pe fiecare flux.
+ClauxOS 0.3 este în stadiu de preview. Unsprezece teste unitare și testele Qt, lansare Linux și lansare Windows prin UMU-Proton au trecut în Debian 13 pe WSL 2. A trecut și încărcarea launcherului din sistemul de fișiere amd64 pregătit pentru imagine. ISO-ul amd64 de bază a ajuns la launcher de pe USB emulat în QEMU, în BIOS și UEFI. Buildurile ISO de bază, profilurile grafice și interfața reproiectată au rezultate de validare separate. Matricea din [VALIDARE.md](VALIDARE.md) consemnează rezultatele pe fiecare flux.
+
+## Consolă și desktop
+
+Acasă afișează ultimul joc lansat și istoricul profilului. Butonul Continuă jocul înseamnă relansarea titlului ales, iar încărcarea salvării rămâne în joc. Când nu există jocuri, ecranul oferă adăugarea primului joc și lista de magazine. Ilustrația este opțională și provine dintr-un fișier PNG, JPEG sau WebP ales de utilizator. Navighează cu D-pad sau săgeți. Folosește A sau Enter pentru deschidere și B sau Esc pentru închiderea meniurilor. Câmpurile de text folosesc tastatura. Desktop este vizibil în antet și poate fi deschis cu F3.
 
 ## Construire și verificare
 
@@ -54,10 +58,10 @@ Alegerea **FSR din joc** sau **XeSS din joc** se păstrează în profil. Activea
 
 ## Niveluri, FPS și resurse
 
-- Pe PC, nivelul este estimat din topologia CPU. Claux X acoperă configurațiile 2c/4t și 4c/8t, cu valori 30, 40, 45, 50 și 60 FPS. X Pro este nivelul peste 4c/8t și sub 6 nuclee, cu maxim 60 FPS. X Pro X începe la 6 nuclee și adaugă 90, 120, 144 FPS și pornirea fără plafon adăugat de ClauxOS. Nivelul estimat nu identifică un model vândut. Un preset OEM explicit poate fi ales prin fișierul de sistem /etc/clauxos/model pentru hardware CLAUX calificat.
+- Pe PC, nivelul este estimat din topologia CPU. Claux X acoperă configurațiile 2c/4t și 4c/8t, cu valori 30, 40, 45, 50 și 60 FPS. X Pro este nivelul pentru 5 nuclee sau 4 nuclee cu peste 8 fire, cu maxim 60 FPS. Celelalte topologii sub 6 nuclee folosesc nivelul X. X Pro X începe la 6 nuclee și adaugă 90, 120, 144 FPS și pornirea fără plafon adăugat de ClauxOS. Nivelul estimat nu identifică un model vândut. Un preset OEM explicit poate fi ales prin fișierul de sistem /etc/clauxos/model pentru hardware CLAUX calificat.
 - Valoarea configurată se aplică prin Gamescope -r unde wrapperul funcționează, sau MangoHud unde poate fi injectat. În Gamescope mai vechi, -r configurează refresh-ul de joc, iar efectul se măsoară cu VSync. Pentru jocuri, clienți și API-uri care controlează singure ritmul, măsoară FPS și timpii de cadru în joc. 60+ este o setare disponibilă pe nivelul superior, nu o performanță garantată.
 - Cu systemd user, D-Bus și cgroup v2, profilul rulează jocul în scope. Eco setează CPUWeight și IOWeight la 50/50, Performance la 200/150, Maximum FPS la 400/200. Balanced folosește valorile sistemului. Auto alege Eco pe baterie sau la o temperatură citită de cel puțin 85 °C și Balanced în rest. Preferința manuală per joc are prioritate asupra profilului. Fără prerechizitele scope-ului, jocul pornește direct.
-- Jocul poate cere opțional MemoryHigh în MiB din profilul avansat. MemoryHigh solicită recuperare și poate încetini procesul înaintea presiunii severe. Launcherul citește PSI, memoria disponibilă și prezența zram. Pachetul Debian furnizează zram. Diagnosticarea și preferința DRI_PRIME sunt implementate. Reglarea dinamică a frecvențelor, a zram sau redistribuirea automată a memoriei pe baza PSI rămân de calificat.
+- Jocul poate cere opțional MemoryHigh între 256 și 1.048.576 MiB din profilul avansat. MemoryHigh solicită recuperare și poate încetini procesul înaintea presiunii severe. Launcherul citește PSI, memoria disponibilă și prezența zram. Pachetul Debian furnizează zram. Diagnosticarea și preferința DRI_PRIME sunt implementate. Reglarea dinamică a frecvențelor, a zram sau redistribuirea automată a memoriei pe baza PSI rămân de calificat.
 - În Maximum FPS, preview-ul ascunde fereastra cât rulează procesul urmărit și păstrează serviciile desktop. Plafonul aprobat de 30 FPS cât launcherul este vizibil și măsurarea suspendării randării când este ascuns rămân criterii de acceptare.
 
 ## PlayStation

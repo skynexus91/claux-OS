@@ -82,6 +82,8 @@ class Launcher(QObject):
         self.pending_bios = None
         self.game = QProcess(self)
         self.using_gamescope = False
+        self.pending_title = None
+        self.game.started.connect(self.record_launch)
         self.game.finished.connect(self.game_finished)
         self.game.errorOccurred.connect(self.game_error)
 
@@ -154,6 +156,37 @@ class Launcher(QObject):
             return list(load_games(self.state_path.with_name("games.json")))
         except (OSError, ValueError, KeyError, TypeError):
             return []
+
+    @Property("QStringList", notify=changed)
+    def recent_games(self):
+        games = self.games
+        return [title for title in self.profile_settings().get("recent", []) if title in games][:4]
+
+    def record_launch(self):
+        if self.pending_title is None:
+            return
+        profile = self.state.setdefault("settings", {}).setdefault(self.account, {})
+        recent = [title for title in profile.get("recent", []) if title != self.pending_title]
+        profile["recent"] = [self.pending_title, *recent][:10]
+        self.pending_title = None
+        self.commit()
+
+    @Slot(str, result=QUrl)
+    def artwork(self, title):
+        artwork = self.state.get("artwork", {}).get(title)
+        if artwork:
+            path = Path(artwork).expanduser()
+            if path.is_absolute() and path.is_file():
+                return QUrl.fromLocalFile(str(path))
+        return QUrl()
+
+    @Slot(str, str)
+    def set_game_art(self, title, source):
+        path = Path(source.strip()).expanduser()
+        if (title in self.games and path.is_absolute() and path.is_file()
+                and path.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")):
+            self.state.setdefault("artwork", {})[title] = str(path)
+            self.commit()
 
     @Slot(str, str, str, str, result=bool)
     def add_game(self, title, runner, target, store):
@@ -260,6 +293,7 @@ class Launcher(QObject):
         self.using_gamescope = False
 
     def game_error(self, _error):
+        self.pending_title = None
         self.suspend_rendering.emit(False)
         self.report_ready.emit(self.game.errorString())
 
@@ -333,6 +367,7 @@ class Launcher(QObject):
         if fps and overlay and not wrapped and (game is None or game.runner != "steam"):
             environment.insert("MANGOHUD_CONFIG", f"fps_limit={fps},no_display")
             executable, args = overlay, [executable, *args]
+        self.pending_title = title
         self.using_gamescope = wrapped
         self.game.setWorkingDirectory(str(cwd) if cwd is not None else "")
         self.game.setProcessEnvironment(environment)
@@ -374,10 +409,10 @@ def start_controller(launcher):
                     continue
                 if event.type == pygame.JOYHATMOTION:
                     x, y = event.value
-                    action = "next" if x > 0 or y < 0 else "previous" if x < 0 or y > 0 else ""
+                    action = "right" if x > 0 else "left" if x < 0 else "up" if y > 0 else "down" if y < 0 else ""
                 else:
                     action = buttons.get(str(event.button))
-                if action in ("next", "previous", "select", "back", "social"):
+                if action in ("left", "right", "up", "down", "next", "previous", "select", "back", "social", "add", "options"):
                     launcher.input_action.emit(action)
 
     timer.timeout.connect(poll)

@@ -37,6 +37,8 @@ def main():
         if (launcher.game.exitStatus() != QProcess.ExitStatus.NormalExit
                 or launcher.game.exitCode() != 0):
             raise RuntimeError("Local game did not produce its expected output")
+        if Launcher().recent_games != ["Native smoke test"]:
+            raise RuntimeError("The executed game was not placed in the active profile's history")
         launcher.switch_to("Player")
         launcher.remove_account("Test")
         if Launcher().accounts != ["Player"]:

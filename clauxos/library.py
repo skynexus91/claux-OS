@@ -79,6 +79,6 @@ def launch_command(game, data_dir, account, title, *, resolve=shutil.which):
 def controller_role(guid, preferences):
     config = preferences.get(guid, {})
     return config.get("player", 1), config.get("buttons", {
-        "0": "select", "1": "back", "7": "social", "11": "previous", "12": "next",
-        "13": "previous", "14": "next",
+        "0": "select", "1": "back", "2": "add", "3": "options", "7": "social",
+        "11": "up", "12": "down", "13": "left", "14": "right",
     })
