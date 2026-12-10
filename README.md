@@ -1,6 +1,6 @@
 # ClauxOS 0.3 Preview
 
-ClauxOS este conceput pentru PC-uri x64 și x86 compatibile. Sesiunea Debian/Xfce pornește cu launcherul Qt6/QML pe tot ecranul pentru navigare cu controllerul. Alege Desktop pentru Xfce cu tastatură și mouse. Revino prin Alt+Tab sau prin butonul ClauxOS 0.3 din bara Xfce. Dacă ai închis launcherul, pornește-l din meniul Aplicații. Launcherul are interfață în română și engleză, profiluri offline, bibliotecă configurabilă, diagnostic și acces la clienți și pagini oficiale. Aceasta este o etapă de validare locală.
+Acest ClauxOS 0.3 Preview vizează PC-uri x64 compatibile. Sesiunea Debian/Xfce pornește cu launcherul Qt6/QML pe tot ecranul pentru navigare cu controllerul. Alege Desktop pentru Xfce cu tastatură și mouse. Revino prin Alt+Tab sau prin butonul ClauxOS 0.3 din bara Xfce. Dacă ai închis launcherul, pornește-l din meniul Aplicații. Launcherul are interfață în română și engleză, profiluri offline, bibliotecă configurabilă, diagnostic și acces la clienți și pagini oficiale. Aceasta este o etapă de validare locală.
 
 ## Stadiu verificat
 
@@ -16,16 +16,14 @@ Gazdă de build Debian 13 amd64, acces root și director de build pe un sistem d
 
 ```sh
 sudo apt install live-build debootstrap xorriso squashfs-tools grub-pc-bin \
-  grub-efi-amd64-bin isolinux syslinux-common qemu-system-x86 qemu-utils ovmf
+  grub-efi-amd64-bin isolinux syslinux-common qemu-system-x86 qemu-utils ovmf python3
 sudo bash scripts/build-iso.sh /var/tmp/claux-amd64 "$PWD/build" amd64
-sudo bash scripts/build-iso.sh /var/tmp/claux-i386 "$PWD/build" i386
 (cd build && sha256sum -c *.iso.sha256)
 bash scripts/boot-vm.sh build/ClauxOS-0.3-preview-amd64.iso bios
 bash scripts/boot-vm.sh build/ClauxOS-0.3-preview-amd64.iso uefi
-bash scripts/boot-vm.sh build/ClauxOS-0.3-preview-i386.iso i386
 ```
 
-Imaginea amd64 folosește Debian 13 și include boot Live pentru BIOS și UEFI. Imaginea i386 folosește Debian 12, rulează în mod BIOS și vizează procesoare i686 cu PAE. Pentru PC-uri x86 cu procesor i686/PAE folosește i386 în BIOS. Pentru PC-uri x64 folosește amd64 cu BIOS sau UEFI. Pentru probleme la pornirea Live, meniul Debian include intrarea fail-safe. Validarea UEFI din QEMU folosește OVMF fără Secure Boot. Aplicațiile și driverele pot cere extensii CPU, GPU ori firmware suplimentare. Pragurile RAM și de stocare pentru hardware fizic rămân de calificat. Compară SHA-256 înainte să scrii ISO-ul ca imagine pe un stick USB, verifică unitatea selectată și pornește mai întâi sesiunea Live. Instalarea și repornirea trebuie verificate pe un disc virtual nou înainte de instalarea pe hardware real.
+Imaginea x64 folosește Debian 13 și include boot Live pentru BIOS și UEFI. Pentru probleme la pornirea Live, meniul Debian include intrarea fail-safe. Validarea UEFI din QEMU folosește OVMF fără Secure Boot. Aplicațiile și driverele pot cere extensii CPU, GPU ori firmware suplimentare. Pragurile RAM și de stocare pentru hardware fizic rămân de calificat. Compară SHA-256 înainte să scrii ISO-ul ca imagine pe un stick USB, verifică unitatea selectată și pornește mai întâi sesiunea Live. Instalarea și repornirea trebuie verificate pe un disc virtual nou înainte de instalarea pe hardware real.
 
 Pentru boot de pe USB emulat adaugă `CLAUX_VM_MEDIA=usb`. Pentru instalare creează un disc virtual cu `qemu-img create -f qcow2 claux-test.qcow2 32G` și transmite-l ca al treilea argument scriptului VM. După instalare, înlocuiește calea ISO cu `-` pentru boot de pe disc. Pentru UEFI, păstrează același fișier NVRAM prin `CLAUX_OVMF_VARS`.
 
@@ -78,6 +76,8 @@ Pentru buildul cu jocuri, setează `CLAUX_GAME_DOWNLOADS` la un director cu fiș
 - `thwaite.nes` și `thwaite-source.tar.gz`. [ROM v0.04](https://github.com/pinobatch/thwaite-nes/releases/download/v0.04/thwaite.nes) · [Sursa exactă](https://codeload.github.com/pinobatch/thwaite-nes/tar.gz/ccd27ccbe3e201755b86c1b5f932b2e11ba74110)
 - `2048-source.tar.gz`. [Sursa Libretro 2048](https://codeload.github.com/libretro/libretro-2048/tar.gz/39333f7b13dc4daea7c151d9c38d22b961246343)
 - `fceumm-source.tar.gz`. [Sursa FCEUmm](https://codeload.github.com/libretro/libretro-fceumm/tar.gz/fb919fb6fa881aaa6279b765d480220579e5c606)
+
+- `tobu-upstream.zip`, `tobu-source.tar.gz` și `CC-BY-4.0.txt`. [ROM oficial Tangram Games](https://tangramgames.itch.io/tobutobugirl) · [Sursa Tobu Tobu Girl](https://codeload.github.com/SimonLarsen/tobutobugirl/tar.gz/048a22c2d7ebbe25811322e8692803fa86bb643a) · [Licența CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.txt)
 
 ## Launcher și limbă Live
 

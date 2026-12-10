@@ -53,7 +53,7 @@ if [[ "$name" == *amd64* ]]; then
     done < "$src/live/packages.list.chroot"
     if [[ "${CLAUX_EXPECT_BUNDLED_GAMES:-0}" == 1 ]]; then
         read_live usr/share/clauxos/games/SHA256SUMS > "$menu_dir/game-hashes"
-        test "$(wc -l < "$menu_dir/game-hashes")" -eq 3
+        test "$(wc -l < "$menu_dir/game-hashes")" -eq 4
         while read -r hash asset; do
             test "$(read_live "usr/share/clauxos/games/$asset" | sha256sum | cut -d' ' -f1)" = "$hash"
         done < "$menu_dir/game-hashes"
