@@ -68,10 +68,10 @@ Biblioteca cere un profil la prima lansare și permite schimbarea modului și li
 }
 ```
 
-- Auto ia în calcul bateria și temperatura disponibilă. Setarea manuală per joc are prioritate asupra profilului. Maximum FPS ascunde launcherul cât rulează procesul urmărit și încearcă să crească ponderea CPU și I/O într-un scope systemd. Limita configurată este aplicabilă când MangoHud se poate încărca în joc. Clienții care rulează separat pot necesita propriile setări per joc.
+- Auto ia în calcul bateria și temperatura disponibilă. Setarea manuală per joc are prioritate asupra profilului. Maximum FPS ascunde launcherul cât rulează procesul urmărit și încearcă să crească ponderea CPU și I/O într-un scope systemd. Limita jocului este aplicabilă când MangoHud se poate încărca în proces. Limita aprobată de 30 FPS pentru launcherul vizibil în Maximum FPS rămâne un criteriu de acceptare. Clienții care rulează separat pot necesita propriile setări per joc.
 - Diagnosticul citește PSI, memoria disponibilă, zram, cgroup v2, temperatura, puterea raportată de baterie și driverele GPU când sursele există. Valorile absente sunt afișate ca indisponibile. Zram este furnizat prin pachetul Debian.
 - SDL primește input de la dispozitivele expuse de Linux. Configurația GUID controlează navigarea din launcher. Cartografierea în joc depinde de joc, Steam Input sau emulator.
 - BIOS Manager este disponibil din launcher și prin linia de comandă cu `python3 -m clauxos.bios FIȘIER --manifest manifest.json`. Manifestul local de încredere mapează SHA-256 la nume. Pentru import adaugă `--destination DIRECTOR --confirm SHA256`. Managerul verifică din nou conținutul și publică fișierul fără suprascriere. Acceptă o cale locală, USB sau volum montat. Folosește BIOS-uri pe care ai dreptul să le utilizezi. Imaginea nu include BIOS sau ROM.
 - Din meniul Social, Discord se deschide în clientul instalat sau în pagina oficială, iar Facebook și X se deschid în browser. Comutarea între joc și aceste aplicații se face prin Xfce.
 
-Detaliile de verificare și condițiile de promovare sunt în `VALIDARE.md`. Publicarea pe GitHub are loc după validare.
+Detaliile de verificare și condițiile de promovare sunt în `VALIDARE.md`. Sursele și documentația sunt publicate pe GitHub ca preview. Release-ul de producție și imaginile distribuibile rămân condiționate de validare.

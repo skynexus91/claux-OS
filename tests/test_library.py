@@ -11,13 +11,14 @@ class LibraryTest(unittest.TestCase):
     def test_native_and_steam_entries(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "games.json"
+            native = str(Path(directory) / "native-game")
             path.write_text(json.dumps([
-                {"title": "Local", "executable": "/games/local", "args": ["with spaces"]},
+                {"title": "Local", "executable": native, "args": ["with spaces"]},
                 {"title": "Steam", "runner": "steam", "appid": "10"},
             ]))
             entries = load_games(path)
             self.assertEqual(launch_command(entries["Local"], path.parent, "Player", "Local"),
-                             ("/games/local", ["with spaces"], {}))
+                             (native, ["with spaces"], {}))
             self.assertEqual(
                 launch_command(entries["Steam"], path.parent, "Player", "Steam",
                                resolve=lambda name: "/usr/bin/" + name),
