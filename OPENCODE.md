@@ -1,0 +1,60 @@
+# ClauxOS X — PRD și predare pentru OpenCode
+
+## Scop și bază de lucru
+
+ClauxOS 0.3 Developer Preview este un sistem Live USB pentru gaming, cu interfață de consolă, profiluri locale și instalator grafic. Primul dispozitiv țintă este Intel Core i3-6100U cu 16 GB RAM. Baza publicată este commitul 5446a2c. Acesta conține launcherul, configurația Live, scripturile, testele și matricea de validare. Stadiul de mai jos reflectă dovezile disponibile la 10 decembrie 2026.
+
+Lucrează numai în repo-ul ClauxOS, aflat local în subfolderul ClauxOS din proiectul-gazdă. Lasă fișierele Meridian și celelalte proiecte intacte. Verifică mai întâi starea Git și a proceselor de build existente. Păstrează schimbările realizate în paralel. Pentru fiecare problemă reprodusă, aplică o corecție țintită, păstrează compatibilitatea cu datele existente și rulează din nou testul afectat. Confirmă întregul flux înainte de livrare.
+
+## Cerințe de produs și criterii de acceptare
+
+| Domeniu | Cerințe și criterii |
+| --- | --- |
+| Sistem Live | Debian 13 amd64, Xfce, launcher Qt6/QML fullscreen, română și engleză. În QEMU verifică BIOS și UEFI, USB emulat, sesiunea grafică, limba, launcherul și instalarea Calamares pe disc virtual gol. Scoate mediul Live și confirmă pornirea de pe disc. Separat, Debian 12 i386 cu nucleu i686 PAE și BIOS. |
+| Hardware | Pe dispozitivul țintă verifică pornirea de pe stick, video, audio, rețea, Bluetooth și consum. Califică Intel, AMD și NVIDIA pe configurații concrete. Înregistrează modelul, driverul și rezultatul. |
+| Interfață și profiluri | Cont local offline, schimbare și eliminare cont, setări per cont și per joc, păstrarea setărilor după repornire. Aplică paleta doar după ce referința vizuală poate fi identificată fără ambiguitate. |
+| Gamepad | Navigare completă, remapare și asignare jucători. Probează USB, Bluetooth și receptor de 2,4 GHz, reconectare și doi jucători simultan. |
+| Performanță | Claux X pentru 2c/4t și 4c/8t, limită reglabilă 30–60 FPS. X Pro pentru configurații peste 4c/8t și sub 6 nuclee, limită 60 FPS. X Pro X pentru 6+ nuclee, cu valori peste 60 FPS și opțiune nelimitată. Înregistrează comportamentul configurațiilor de margine. |
+| AutoPilot și resurse | Eco, Balanced, Performance, Maximum FPS și Auto. Preferința manuală per joc are prioritate. Verifică 60 FPS când launcherul este singur și 30 FPS sau randare suspendată în timpul jocului, după mod. Măsoară CPU/GPU/RAM, temperatură și baterie, folosind PSI, zram și cgroups unde sunt disponibile. Confirmă prioritatea jocului și funcționarea serviciilor esențiale. |
+| Jocuri și magazine | Verifică un joc nativ, UMU-Proton, Steam și câte un titlu deținut în Epic și GOG prin clienții potriviți. Confirmă argumentele, prefixurile separate per profil/joc și salvările după repornire. Califică separat emulatoarele și fiecare core/titlu i386. |
+| BIOS Manager | Identificare SHA-256, confirmare, refuz la modificare sau suprascriere, import local/USB și din volume de rețea. Califică separat accesul prin serviciile cloud aprobate și verifică folosirea fișierului în emulator. Distribuie numai conținut permis. |
+| Servicii | Cloud gaming, Remote Play, sincronizarea salvărilor și achievements prin servicii aprobate. Probează autentificarea, salvările și revenirea la joc. În Maximum FPS validează un apel Discord și mesageria. Facebook și X folosesc destinații oficiale. Telemetria externă necesită opțiune explicită. |
+| Actualizare și recuperare | După instalare, verifică APT și repornirea. Într-un mediu de test verifică o restaurare din backup și recuperarea din Live. Înregistrează rezultatul pentru fiecare arhitectură și mod de boot testat. |
+
+## Dovezi din testare
+
+| Probă | Rezultat observat |
+| --- | --- |
+| Debian, testele Python | 6/6, repetat în chatul de implementare și confirmat în chatul de predare. Acoperă clasificarea hardware/limitele FPS, prioritatea preferințelor, persistența JSON, integritatea BIOS și evitarea suprascrierii, intrările native/Steam și separarea prefixurilor UMU. |
+| Debian, testul Qt și lansarea nativă | Scriptul scripts/test-linux.sh a ieșit cu succes. Marcajul CLAUX_NATIVE_SMOKE_OK confirmă lansarea unui proces nativ real. |
+| Verificare vizuală | Launcherul în română a fost inspectat. S-au testat adăugarea unui joc, păstrarea profilului de performanță și deschiderea destinațiilor Sony. Captura launcher-review.png a rămas în spațiul local de implementare. |
+| Executabil Windows prin UMU | Chatul de implementare consemnează o rulare reușită în WSL, cu prefix distinct și marcaj de succes. Calificarea grafică și autentificarea în magazine rămân deschise. |
+| QEMU și Calamares | Uneltele QEMU, OVMF și pachetul de configurare Calamares au fost identificate. Există o captură UEFI preliminară. Pornirea imaginii finale, instalarea și repornirea nu sunt confirmate în istoricul disponibil. |
+| Build Live amd64/i386 | Instalarea pachetelor începuse. Nu a fost confirmată o imagine finală verificată pentru niciuna dintre arhitecturi. Directorul local outputs era gol la verificarea predării. |
+| Git | Commitul de bază a fost publicat pe main. Hash-ul local a coincis cu referința GitHub, iar repo-ul nu avea modificări urmărite înaintea acestui document. |
+
+## Eșecuri, avertismente și sugestii de depanare
+
+| Observație | Cum se continuă |
+| --- | --- |
+| Python nativ pe Windows a trecut 5/6. Testul intrărilor native și Steam a ridicat ValueError pentru calea Linux /games/local. | Rulează criteriul de acceptare în Debian. Dacă se cere portabilitatea suitei pe Windows, folosește o cale absolută specifică gazdei în fixture. Păstrează validarea de producție a căilor. |
+| Inițial lipseau PySide6 și Pillow din mediul folosit pentru unele probe. Au existat și erori de invocare a pachetelor Qt/Calamares ca programe. | Refolosește lista de pachete Debian și instrucțiunile din README. Verifică importul în același Python în care rulezi testele. |
+| Prima rulare UMU a semnalat lipsa runtime-ului, apoi l-a descărcat și verificat. O încercare a picat în bubblewrap din cauza sesiunii D-Bus absente. | Rulează ca utilizator obișnuit, cu sesiune D-Bus validă. Notează codul de ieșire și marcajul. Repetă cu grafică în Linux și cu jocuri deținute. |
+| Captura Qt a întâlnit erori QML cu obiectul backend nul și AttributeError la grabWindow pe QWindow. O tentativă X11 separată a întâlnit un socket deja ocupat. | Verifică reproducerea în pornirea și închiderea normală. Corectează durata de viață a backendului dacă avertismentele persistă. Folosește o captură compatibilă cu tipul ferestrei și serverul grafic existent. |
+| O probă de checksum a căutat smoke.iso cu CR final în nume. O probă QEMU preliminară a expirat. O inspecție timpurie nu găsea încă launcherul în chroot. | Verifică fișierele shell și argumentele pentru LF. Pentru imaginea finală, validează SHA-256, conținutul squashfs, launcherul și intrările BIOS/UEFI. Tratează expirarea QEMU ca test fără rezultat până la o reluare cu log. |
+| Verificările WSL s-au lovit de Wsl/Service/WSAETIMEDOUT. | Identifică buildurile încă active și citește logurile și artefactele înainte de reluare. Evită oprirea globală a WSL cât timp poate găzdui un build activ. Folosește un director distinct pe un sistem de fișiere Linux dacă trebuie reluat. |
+
+## Reluarea verificărilor
+
+1. Consultă [README](README.md) și [matricea de validare](VALIDARE.md). Verifică starea checkoutului și dacă sesiunile existente au produs între timp un ISO cu SHA-256.
+2. Rulează în Debian de la rădăcina repo-ului: **bash scripts/test-linux.sh**. Pentru proba Windows folosește **bash scripts/test-windows.sh**, după pregătirea UMU, D-Bus și MinGW. Păstrează ieșirea brută local.
+3. Urmează comenzile de build din README pentru amd64 și i386. Verifică fiecare imagine cu **sha256sum -c** și **scripts/verify-iso.sh**. Verifică și configurația aplicată în imaginea extrasă.
+4. Folosește **scripts/boot-vm.sh** și, unde este util, **scripts/check-vm.py**. Înregistrează separat BIOS, UEFI, USB emulat, Calamares și pornirea fără ISO după instalare. Repetă i386 într-un profil fără long mode.
+5. După validarea VM, califică stickul pe hardware-ul țintă. Completează apoi verificările pentru magazine, controllere, performanță, cloud, recuperare și telemetrie. Pentru fiecare probă notează platforma, comanda, commitul, rezultatul și dovada.
+6. Livrează codul verificat, raportul cu probe trecute, eșuate și în așteptare, plus imaginea și suma ei după validare. Păstrează capturile, ISO-urile, discurile virtuale, pachetele descărcate și datele de cont în afara codului publicat.
+
+## Istoric și surse
+
+- „Recomandări Linux console” este referința de produs. Discuția a stabilit revizia completă înaintea construirii imaginii finale și includerea funcțiilor convenite. Exportul HTML și transcrierea sunt în Downloads în mediul original, dacă mai sunt disponibile.
+- „Construire și testare ClauxOS” documentează implementarea locală, pregătirea WSL, verificările Qt/Linux/UMU și primele builduri. [Deschide chatul Codex](thread://01a261ad-953d-7f20-af76-2acb643edcf9?hostId=local).
+- Chatul de predare a retestat launcherul, a confirmat diferența Windows/Debian și a verificat commitul publicat. Acest PRD păstrează concluziile și pașii de reluare. [Commitul de bază](https://github.com/skynexus91/claux-OS/commit/5446a2c53477882ae78980939d51892ee3095d80).
