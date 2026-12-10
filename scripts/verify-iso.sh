@@ -27,4 +27,19 @@ done
 read_live usr/lib/os-release
 read_live etc/xdg/autostart/clauxos.desktop | cmp - "$src/live/clauxos.desktop"
 read_live usr/local/bin/clauxos | cmp - "$src/live/clauxos"
+menu_dir=$(mktemp -d)
+trap 'rm -rf -- "$menu_dir"' EXIT
+xorriso -osirrox on -indev "$iso" -extract /isolinux/live.cfg "$menu_dir/syslinux.cfg"
+for menu in "$menu_dir/syslinux.cfg"; do
+    grep -F 'ClauxOS Live - English' "$menu"
+    grep -F 'ClauxOS Live - Romana' "$menu"
+    grep -F 'locales=en_US.UTF-8,ro_RO.UTF-8' "$menu"
+    grep -F 'locales=ro_RO.UTF-8,en_US.UTF-8' "$menu"
+done
+if [[ "$name" == *amd64* ]]; then
+    xorriso -osirrox on -indev "$iso" -extract /boot/grub/grub.cfg "$menu_dir/grub.cfg"
+    grep -F 'ClauxOS Live - English' "$menu_dir/grub.cfg"
+    grep -F 'ClauxOS Live - Romana' "$menu_dir/grub.cfg"
+    grep -F 'locales=ro_RO.UTF-8,en_US.UTF-8' "$menu_dir/grub.cfg"
+fi
 echo "ClauxOS live files match the source."

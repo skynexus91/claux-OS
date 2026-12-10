@@ -73,7 +73,9 @@ class Launcher(QObject):
         data = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
         self.data_path = data / "clauxos"
         self.state_path = config / "clauxos" / "launcher.json"
-        self.state = {"locale": "ro", "current": "Player", "profiles": {"Player": "Auto"}}
+        system_language = os.environ.get("LANG", "").partition("_")[0].lower()
+        initial_locale = "ro" if system_language == "ro" else "en"
+        self.state = {"locale": initial_locale, "current": "Player", "profiles": {"Player": "Auto"}}
         if self.state_path.exists():
             self.state.update(json.loads(self.state_path.read_text(encoding="utf-8")))
         sold_model = read("/etc/clauxos/model")
@@ -86,6 +88,15 @@ class Launcher(QObject):
         self.game.started.connect(self.record_launch)
         self.game.finished.connect(self.game_finished)
         self.game.errorOccurred.connect(self.game_error)
+
+    @Property(bool, notify=changed)
+    def reduce_motion(self):
+        return bool(self.state.get("reduce_motion", False))
+
+    @Slot()
+    def toggle_motion(self):
+        self.state["reduce_motion"] = not self.reduce_motion
+        self.commit()
 
     @Property(str, notify=changed)
     def locale(self):

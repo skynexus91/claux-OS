@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Add language choices to the live-build menus while preserving upstream boot paths."""
+from pathlib import Path
+import re
+
+
+EN = "locales=en_US.UTF-8,ro_RO.UTF-8"
+RO = "locales=ro_RO.UTF-8,en_US.UTF-8"
+
+
+def with_romanian(entry):
+    if EN not in entry:
+        raise SystemExit("English default locales missing from live-build boot entry")
+    return entry.replace(EN, RO)
+
+
+def syslinux(path):
+    text = path.read_text()
+    entries = re.split(r"(?m)(?=^label )", text)
+    for index, entry in enumerate(entries):
+        match = re.match(r"label (live-(?:amd64|686-pae))\n", entry)
+        if match:
+            name = match[1]
+            english = re.sub(r"(?m)^(\s*menu label ).+$", r"\1ClauxOS Live - English", entry)
+            romanian = with_romanian(english).replace(f"label {name}\n", f"label {name}-ro\n")
+            romanian = romanian.replace("ClauxOS Live - English", "ClauxOS Live - Romana")
+            romanian = re.sub(r"(?m)^\s*menu default\n", "\n", romanian)
+            entries[index] = english.rstrip() + "\n\n" + romanian.rstrip() + "\n\n"
+            path.write_text("".join(entries))
+            return
+    raise SystemExit(f"Default Syslinux live entry missing from {path}")
+
+
+def grub(path):
+    text = path.read_text()
+    pattern = r'(?ms)^menuentry "Live system \(amd64\)" --hotkey=l \{\n.*?^\}'
+    match = re.search(pattern, text)
+    if not match:
+        raise SystemExit(f"Default GRUB live entry missing from {path}")
+    english = match[0].replace("Live system (amd64)", "ClauxOS Live - English")
+    romanian = with_romanian(english).replace("ClauxOS Live - English", "ClauxOS Live - Romana")
+    romanian = romanian.replace("--hotkey=l", "--hotkey=r")
+    path.write_text(text[:match.start()] + english + "\n" + romanian + text[match.end():])
+
+
+syslinux(Path("isolinux/live.cfg"))
+grub_menu = Path("boot/grub/grub.cfg")
+if grub_menu.is_file():
+    grub(grub_menu)

@@ -56,6 +56,8 @@ install -d "$root/opt/clauxos/clauxos"
 install -m644 "$source_dir"/clauxos/{*.py,Main.qml} "$root/opt/clauxos/clauxos/"
 install -Dm755 "$source_dir/live/0900-remove-downloaded-firmware.hook.chroot" \
     config/hooks/live/0900-remove-downloaded-firmware.hook.chroot
+install -Dm755 "$source_dir/live/0905-live-languages.hook.binary" \
+    config/hooks/live/0905-live-languages.hook.binary
 lb build
 name=ClauxOS-0.3-preview-$architecture.iso
 dd if="live-image-$architecture.hybrid.iso" of="$output_dir/$name.part" \

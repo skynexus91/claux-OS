@@ -8,26 +8,30 @@ ApplicationWindow {
     visibility: Window.FullScreen
     width: 1280
     height: 720
-    color: "#0f131a"
-    palette.window: "#191f29"
+    color: "#171715"
+    palette.window: "#26221e"
     palette.windowText: "#f6f1ec"
-    palette.base: "#232b36"
+    palette.base: "#332d28"
     palette.text: "#f6f1ec"
-    palette.button: "#252d39"
+    palette.button: "#332d28"
     palette.buttonText: "#f6f1ec"
-    palette.highlight: "#efb59b"
+    palette.highlight: "#f0ac86"
     palette.highlightedText: "#201916"
 
     property bool romanian: claux.locale === "ro"
     property bool renderingSuspended: false
     property int focusIndex: 6
     readonly property real scaleUnit: Math.max(0.69, Math.min(1.6, width / 1280))
-    readonly property color ink: "#f6f1ec"
-    readonly property color muted: "#adb4c1"
-    readonly property color accent: "#efb59b"
+    readonly property color ink: "#f5ebde"
+    readonly property color muted: "#c5b7a8"
+    readonly property color accent: "#f0ac86"
     readonly property var history: claux.recent_games
-    readonly property string leadGame: history[0] || claux.games[0] || ""
-    readonly property var recent: history.slice(1, 4)
+    property int featuredIndex: 0
+    readonly property var shelf: history.concat(Array.from(claux.games).filter(function(title) {
+        return history.indexOf(title) < 0
+    }))
+    readonly property string leadGame: shelf[Math.min(featuredIndex, shelf.length - 1)] || ""
+    readonly property bool leadWasPlayed: history.indexOf(leadGame) >= 0
 
     function translate(ro, en) { return romanian ? ro : en }
     function px(size) { return Math.round(size * scaleUnit) }
@@ -57,6 +61,7 @@ ApplicationWindow {
         case "power": modeDialog.open(); break
         case "diagnostics": claux.report(); break
         case "locale": claux.set_locale(romanian ? "en" : "ro"); break
+        case "motion": claux.toggle_motion(); break
         case "bios": biosDialog.open(); break
         default: claux.open(key)
         }
@@ -67,28 +72,39 @@ ApplicationWindow {
         if (index === 5) return desktopButton
         if (index === 6) return homePrimary
         if (index === 7) return homeSecondary
-        return recentButtons.itemAt(index - 8)
+        shelfView.currentIndex = index - 8
+        shelfView.positionViewAtIndex(shelfView.currentIndex, ListView.Contain)
+        return shelfView.currentItem
     }
 
     function moveHome(action) {
         let target = focusIndex
-        const count = 8 + recent.length
+        const count = 8 + shelf.length
         switch (action) {
-        case "left": case "previous": target = (target + count - 1) % count; break
-        case "right": case "next": target = (target + 1) % count; break
+        case "left": case "previous":
+            target = target >= 8 ? 8 + (target - 9 + shelf.length) % shelf.length
+                                : (target + count - 1) % count
+            break
+        case "right": case "next":
+            target = target >= 8 ? 8 + (target - 7) % shelf.length : (target + 1) % count
+            break
         case "up": target = target >= 8 ? 6 : target >= 6 ? 1 : target; break
-        case "down": target = target < 6 ? 6 : target < 8 && recent.length ? 8 : target; break
+        case "down": target = target < 6 ? 6 : target < 8 && shelf.length ? 8 + featuredIndex : target; break
         }
         const item = homeButton(target)
         if (item) item.forceActiveFocus()
+        else if (target >= 8) Qt.callLater(function() {
+            if (shelfView.currentItem) shelfView.currentItem.forceActiveFocus()
+        })
     }
 
     component ConsoleButton: Button {
         id: control
         property bool emphasized: false
+        property bool navItem: false
         property int routeIndex: -1
-        leftPadding: window.px(18)
-        rightPadding: window.px(18)
+        leftPadding: window.px(navItem ? 8 : 18)
+        rightPadding: window.px(navItem ? 8 : 18)
         implicitHeight: window.px(47)
         font.pixelSize: window.px(16)
         font.weight: Font.DemiBold
@@ -96,14 +112,25 @@ ApplicationWindow {
         onActiveFocusChanged: if (activeFocus && routeIndex >= 0) window.focusIndex = routeIndex
         background: Rectangle {
             radius: window.px(8)
-            color: control.activeFocus ? window.accent : control.emphasized ? "#493630" :
-                   control.hovered ? "#37414e" : "#232b36"
-            border.width: control.activeFocus ? 2 : 1
-            border.color: control.activeFocus ? "#ffe3ce" : control.emphasized ? "#a5725e" : "#4a5363"
+            color: control.navItem ? "transparent" :
+                   control.activeFocus ? window.accent : control.emphasized ? "#50352a" :
+                   control.hovered ? "#483b33" : "#292520"
+            border.width: control.navItem ? 0 : control.activeFocus ? 2 : 1
+            border.color: control.activeFocus ? "#ffe3ce" : control.emphasized ? "#a5725e" : "#54483f"
+            Rectangle {
+                visible: control.navItem && control.activeFocus
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: window.px(7)
+                height: window.px(2)
+                color: window.accent
+            }
         }
         contentItem: Label {
             text: control.text
-            color: control.activeFocus ? "#271c19" : window.ink
+            color: control.navItem ? control.activeFocus ? window.accent : window.muted :
+                   control.activeFocus ? "#271c19" : window.ink
             font: control.font
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
@@ -123,8 +150,8 @@ ApplicationWindow {
         implicitWidth: Math.min(window.width - 32, Math.max(530, window.px(515)))
         padding: window.px(18)
         background: Rectangle {
-            color: "#1d2531"
-            border.color: "#586274"
+            color: "#27221e"
+            border.color: "#68564a"
             radius: window.px(11)
         }
     }
@@ -281,6 +308,9 @@ ApplicationWindow {
                     {key: "power", label: window.translate("Performanță", "Performance")},
                     {key: "diagnostics", label: window.translate("Diagnostic", "Diagnostics")},
                     {key: "locale", label: window.translate("Schimbă în engleză", "Switch to Romanian")},
+                    {key: "motion", label: claux.reduce_motion ?
+                        window.translate("Mișcare redusă: activă", "Reduced motion: on") :
+                        window.translate("Mișcare redusă: oprită", "Reduced motion: off")},
                     {key: "Bluetooth", label: "Bluetooth"},
                     {key: "bios", label: "BIOS Manager"},
                     {key: "Installer", label: window.translate("Instalator", "Installer")}
@@ -324,12 +354,14 @@ ApplicationWindow {
 
     ConsoleDialog {
         id: playStationDialog
+        objectName: "playStationDialog"
         anchors.centerIn: parent
         title: "PlayStation"
         standardButtons: Dialog.Close
         ColumnLayout {
             ComboBox {
                 id: playStationOptions
+        objectName: "playStationOptions"
                 Layout.preferredWidth: 430
                 textRole: "label"
                 valueRole: "key"
@@ -393,14 +425,14 @@ ApplicationWindow {
         id: gameProfileDialog
         objectName: "gameProfileDialog"
         anchors.centerIn: parent
-        property string gameTitle
+        property string selectedTitle
         property bool startAfter
-        title: window.romanian ? "Profil pentru " + gameTitle : "Profile for " + gameTitle
+        title: window.romanian ? "Profil pentru " + selectedTitle : "Profile for " + selectedTitle
         standardButtons: Dialog.Ok | Dialog.Cancel
 
         function edit(title, start) {
-            gameTitle = title
-            startAfter = start
+            gameProfileDialog.selectedTitle = title
+            gameProfileDialog.startAfter = start
             const profile = claux.game_profile(title)
             gameMode.currentIndex = Math.max(0, gameMode.model.indexOf(profile.mode))
             gameFps.currentIndex = Math.max(0, gameFps.values.indexOf(profile.fps))
@@ -411,11 +443,11 @@ ApplicationWindow {
         }
 
         onAccepted: {
-            claux.set_game_profile(gameTitle, gameMode.currentText, gameFps.values[gameFps.currentIndex])
-            claux.set_game_graphics(gameTitle, gameGraphics.values[gameGraphics.currentIndex],
+            claux.set_game_profile(selectedTitle, gameMode.currentText, gameFps.values[gameFps.currentIndex])
+            claux.set_game_graphics(selectedTitle, gameGraphics.values[gameGraphics.currentIndex],
                                     gameAnr.values[gameAnr.currentIndex])
-            if (profileArt.text.trim()) claux.set_game_art(gameTitle, profileArt.text)
-            if (startAfter) claux.launch_game(gameTitle)
+            if (profileArt.text.trim()) claux.set_game_art(selectedTitle, profileArt.text)
+            if (startAfter) claux.launch_game(selectedTitle)
         }
         ColumnLayout {
             Label { text: window.romanian ? "Mod de performanță" : "Performance mode" }
@@ -433,6 +465,7 @@ ApplicationWindow {
             Label { text: window.romanian ? "Scalare grafică" : "Graphics scaling" }
             ComboBox {
                 id: gameGraphics
+        objectName: "gameGraphics"
                 property var values: ["default", "gamescope-fsr1", "game-fsr", "game-xess"]
                 model: [window.romanian ? "Setarea jocului" : "Game default", "Gamescope FSR 1",
                         window.romanian ? "FSR din joc" : "In-game FSR",
@@ -446,6 +479,7 @@ ApplicationWindow {
             Label { text: "Apex ANR FG (beta)" }
             ComboBox {
                 id: gameAnr
+        objectName: "gameAnr"
                 property var values: ["off", "dxgi", "winmm"]
                 model: [window.romanian ? "Dezactivat" : "Off", "Proton / dxgi", "Proton / winmm"]
             }
@@ -506,6 +540,7 @@ ApplicationWindow {
 
     ConsoleDialog {
         id: biosDialog
+        objectName: "biosDialog"
         anchors.centerIn: parent
         title: "BIOS Manager"
         standardButtons: Dialog.Close
@@ -536,11 +571,13 @@ ApplicationWindow {
 
     ConsoleDialog {
         id: biosConfirmDialog
+        objectName: "biosConfirmDialog"
         anchors.centerIn: parent
         title: window.romanian ? "Confirmi importul BIOS?" : "Import this BIOS?"
         standardButtons: Dialog.Ok | Dialog.Cancel
         Label {
             id: biosConfirmLabel
+            objectName: "biosConfirmLabel"
             Layout.preferredWidth: 480
             textFormat: Text.PlainText
         }
@@ -549,6 +586,7 @@ ApplicationWindow {
 
     ConsoleDialog {
         id: reportDialog
+        objectName: "reportDialog"
         anchors.centerIn: parent
         title: window.romanian ? "Diagnostic" : "Diagnostics"
         standardButtons: Dialog.Close
@@ -557,6 +595,7 @@ ApplicationWindow {
 
     ConsoleDialog {
         id: accountDialog
+        objectName: "accountDialog"
         anchors.centerIn: parent
         title: window.romanian ? "Conturi locale" : "Local profiles"
         standardButtons: Dialog.Close
@@ -583,6 +622,7 @@ ApplicationWindow {
         }
         ConsoleDialog {
             id: confirmRemoval
+        objectName: "confirmRemoval"
             title: window.romanian ? "Elimini profilul selectat?" : "Remove the selected profile?"
             standardButtons: Dialog.Ok | Dialog.Cancel
             onAccepted: claux.remove_account(profiles.currentText)
@@ -600,16 +640,52 @@ ApplicationWindow {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: window.px(9)
+            spacing: window.px(19)
 
-            Label {
-                text: "CLAUX"
-                color: window.ink
-                font.pixelSize: window.px(24)
-                font.weight: Font.Bold
-                font.letterSpacing: window.px(3)
-                Layout.rightMargin: window.px(17)
-                Layout.alignment: Qt.AlignVCenter
+            RowLayout {
+                Layout.rightMargin: window.px(26)
+                spacing: window.px(9)
+                Canvas {
+                    Layout.preferredHeight: window.px(41)
+                    Layout.preferredWidth: window.px(39)
+                    onPaint: {
+                        const ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        ctx.save()
+                        ctx.scale(width / 40, height / 42)
+                        ctx.strokeStyle = "#f5ebde"
+                        ctx.lineWidth = 3.8
+                        ctx.lineCap = "round"
+                        ctx.beginPath()
+                        ctx.moveTo(32, 8)
+                        ctx.bezierCurveTo(23, 0, 14, 5, 9, 12)
+                        ctx.bezierCurveTo(3, 21, 5, 33, 14, 37)
+                        ctx.bezierCurveTo(20, 40, 29, 35, 33, 28)
+                        ctx.stroke()
+                        ctx.strokeStyle = "#df825c"
+                        ctx.lineWidth = 2.8
+                        ctx.beginPath()
+                        ctx.moveTo(18, 30)
+                        ctx.quadraticCurveTo(26, 18, 35, 16)
+                        ctx.stroke()
+                        ctx.restore()
+                    }
+                }
+                Label {
+                    text: "Claux"
+                    color: window.ink
+                    font.family: "DejaVu Serif"
+                    font.pixelSize: window.px(36)
+                    font.weight: Font.Bold
+                    font.letterSpacing: -1
+                }
+                Label {
+                    text: "OS"
+                    color: window.accent
+                    font.pixelSize: window.px(12)
+                    font.weight: Font.DemiBold
+                    Layout.alignment: Qt.AlignVCenter
+                }
             }
 
             Repeater {
@@ -625,6 +701,7 @@ ApplicationWindow {
                     required property int index
                     required property var modelData
                     routeIndex: index
+                    navItem: true
                     text: modelData.label
                     Layout.alignment: Qt.AlignVCenter
                     onClicked: window.destination(modelData.key)
@@ -634,7 +711,7 @@ ApplicationWindow {
             Item { Layout.fillWidth: true }
             ConsoleButton {
                 id: desktopButton
-                text: "Desktop"
+                text: "Desktop ↗"
                 routeIndex: 5
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: window.showMinimized()
@@ -645,37 +722,35 @@ ApplicationWindow {
             id: feature
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: window.px(210)
-            radius: window.px(16)
+            Layout.minimumHeight: window.px(240)
             clip: true
-            border.color: "#354457"
-            color: "#151d29"
+            color: "#25211d"
 
-            Rectangle {
+            Canvas {
                 anchors.fill: parent
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "#141b26" }
-                    GradientStop { position: 0.62; color: "#263447" }
-                    GradientStop { position: 1; color: "#111720" }
-                }
-            }
-
-            Repeater {
-                model: 4
-                Rectangle {
-                    required property int index
-                    visible: heroArt.status !== Image.Ready
-                    width: feature.height * (1.3 + index * 0.23)
-                    height: width
-                    radius: width / 3.8
-                    color: "transparent"
-                    border.width: 1
-                    border.color: index === 0 ? "#ac7f70" : "#526078"
-                    opacity: 0.38 - index * 0.06
-                    x: feature.width * 0.69 - index * width * 0.07
-                    y: (feature.height - height) / 2
-                    rotation: -33
+                visible: heroArt.status !== Image.Ready
+                onPaint: {
+                    const ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
+                    ctx.save()
+                    ctx.scale(width / 1168, height / 480)
+                    const glow = ctx.createRadialGradient(939, 220, 32, 939, 220, 415)
+                    glow.addColorStop(0, "#664139")
+                    glow.addColorStop(0.56, "#3b2b25")
+                    glow.addColorStop(1, "#23211e")
+                    ctx.fillStyle = glow
+                    ctx.fillRect(0, 0, 1168, 480)
+                    for (let i = 0; i < 7; ++i) {
+                        ctx.strokeStyle = i === 3 ? "#ad785e" : "#604942"
+                        ctx.lineWidth = i === 3 ? 1.8 : 0.9
+                        ctx.globalAlpha = 0.85 - i * 0.08
+                        ctx.beginPath()
+                        ctx.moveTo(590, 420 + i * 13)
+                        ctx.bezierCurveTo(790 + i * 17, 295, 990 - i * 11, 350, 1090 - i * 13, 135)
+                        ctx.bezierCurveTo(1140 - i * 11, 60, 1090 - i * 5, 22, 1070 - i * 12, -60)
+                        ctx.stroke()
+                    }
+                    ctx.restore()
                 }
             }
 
@@ -684,20 +759,22 @@ ApplicationWindow {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                width: parent.width * 0.72
+                width: parent.width * 0.82
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 source: claux.games.indexOf(window.leadGame) >= 0 ? claux.artwork(window.leadGame) : ""
-                visible: status === Image.Ready
+                opacity: status === Image.Ready ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: claux.reduce_motion ? 0 : 210 } }
             }
 
             Rectangle {
                 anchors.fill: parent
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "#101720" }
-                    GradientStop { position: 0.44; color: "#f0141c27" }
-                    GradientStop { position: 0.82; color: "#00151d27" }
+                    GradientStop { position: 0; color: "#201d19" }
+                    GradientStop { position: 0.27; color: "#f0201d19" }
+                    GradientStop { position: 0.48; color: "#b1201d19" }
+                    GradientStop { position: 0.82; color: "#00201d19" }
                 }
             }
 
@@ -705,48 +782,52 @@ ApplicationWindow {
                 anchors.left: parent.left
                 anchors.leftMargin: window.px(42)
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width * 0.61
-                spacing: window.px(15)
+                width: parent.width * (window.leadGame ? 0.49 : 0.58)
+                spacing: window.px(13)
 
                 Label {
-                    visible: window.history.length > 0
-                    text: window.translate("Ultimul joc lansat", "Last played")
-                    font.pixelSize: window.px(16)
+                    visible: window.leadWasPlayed
+                    text: window.translate("Jucat recent", "Recently played")
+                    font.pixelSize: window.px(17)
                     font.weight: Font.DemiBold
                     color: window.accent
                 }
 
                 Label {
                     Layout.fillWidth: true
-                    text: window.leadGame || window.translate("Adaugă primul joc", "Add your first game")
-                    font.pixelSize: window.px(63)
+                    text: window.leadGame || window.translate("Primul joc
+începe aici.", "Your first game
+starts here.")
+                    font.family: "DejaVu Serif"
+                    font.pixelSize: window.px(65)
                     font.weight: Font.Bold
+                    font.letterSpacing: -1.6
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    lineHeight: 0.96
+                    lineHeight: 0.99
                     color: window.ink
                 }
 
                 Label {
                     visible: !window.leadGame
                     Layout.fillWidth: true
-                    text: window.translate("Alege un joc instalat, un AppID Steam sau un executabil Windows pentru Proton.",
-                                           "Choose an installed game, a Steam AppID, or a Windows executable for Proton.")
+                    text: window.translate("Adaugă un joc de pe PC sau alege un magazin.",
+                                           "Add a game from your PC or open a store.")
                     font.pixelSize: window.px(18)
                     wrapMode: Text.Wrap
                     color: window.muted
                 }
 
                 RowLayout {
-                    Layout.topMargin: window.px(10)
+                    Layout.topMargin: window.px(11)
                     spacing: window.px(12)
                     ConsoleButton {
                         id: homePrimary
                         routeIndex: 6
                         focus: true
                         emphasized: true
-                        text: window.history.length ? window.translate("Continuă jocul", "Continue playing") :
+                        text: window.leadWasPlayed ? window.translate("Continuă jocul", "Continue playing") :
                               window.leadGame ? window.translate("Joacă", "Play") :
                               window.translate("Adaugă joc", "Add game")
                         onClicked: window.leadGame ? window.playGame(window.leadGame) : addGameDialog.open()
@@ -754,7 +835,7 @@ ApplicationWindow {
                     ConsoleButton {
                         id: homeSecondary
                         routeIndex: 7
-                        text: window.leadGame ? window.translate("Vezi biblioteca", "Open library") :
+                        text: window.leadGame ? window.translate("Deschide biblioteca", "Open library") :
                               window.translate("Vezi magazinele", "Browse stores")
                         onClicked: window.destination(window.leadGame ? "library" : "stores")
                     }
@@ -763,28 +844,67 @@ ApplicationWindow {
         }
 
         ColumnLayout {
-            visible: window.recent.length > 0
+            visible: window.shelf.length > 0
             Layout.fillWidth: true
-            spacing: window.px(8)
+            spacing: window.px(9)
             Label {
-                text: window.translate("Jocuri recente", "Recently played")
+                text: window.translate("Biblioteca ta", "Your library")
                 color: window.ink
-                font.pixelSize: window.px(20)
+                font.pixelSize: window.px(18)
                 font.weight: Font.DemiBold
             }
-            RowLayout {
+            ListView {
+                id: shelfView
                 Layout.fillWidth: true
-                spacing: window.px(10)
-                Repeater {
-                    id: recentButtons
-                    model: window.recent
-                    ConsoleButton {
-                        required property int index
-                        required property string modelData
-                        routeIndex: 8 + index
-                        text: modelData
-                        Layout.fillWidth: true
-                        onClicked: window.playGame(modelData)
+                Layout.preferredHeight: window.px(112)
+                clip: true
+                orientation: ListView.Horizontal
+                model: window.shelf
+                spacing: window.px(11)
+                delegate: ConsoleButton {
+                    id: cover
+                    required property int index
+                    required property string modelData
+                    width: window.px(196)
+                    height: window.px(110)
+                    routeIndex: 8 + index
+                    text: modelData
+                    leftPadding: 3
+                    rightPadding: 3
+                    topPadding: 3
+                    bottomPadding: 3
+                    emphasized: window.featuredIndex === index
+                    onClicked: window.playGame(modelData)
+                    onActiveFocusChanged: if (activeFocus) {
+                        window.focusIndex = routeIndex
+                        window.featuredIndex = index
+                    }
+                    contentItem: Item {
+                        clip: true
+                        Image {
+                            anchors.fill: parent
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            source: claux.games.indexOf(cover.modelData) >= 0 ? claux.artwork(cover.modelData) : ""
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            gradient: Gradient {
+                                GradientStop { position: 0.2; color: "#00241c16" }
+                                GradientStop { position: 1; color: "#ed231b15" }
+                            }
+                        }
+                        Label {
+                            anchors.bottom: parent.bottom
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.margins: window.px(5)
+                            text: cover.text
+                            elide: Text.ElideRight
+                            color: window.ink
+                            font.pixelSize: window.px(14)
+                            font.weight: Font.DemiBold
+                        }
                     }
                 }
             }
@@ -812,6 +932,7 @@ ApplicationWindow {
 
     ConsoleDialog {
         id: modeDialog
+        objectName: "modeDialog"
         title: window.romanian ? "Mod de performanță" : "Performance mode"
         anchors.centerIn: parent
         standardButtons: Dialog.Close
