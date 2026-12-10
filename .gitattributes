@@ -4,3 +4,5 @@
 *.qml text eol=lf
 *.desktop text eol=lf
 live/clauxos text eol=lf
+*.hook.binary text eol=lf
+*.hook.chroot text eol=lf

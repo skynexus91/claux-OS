@@ -16,6 +16,8 @@ def with_romanian(entry):
 
 def syslinux(path):
     text = path.read_text()
+    if "ClauxOS Live - Romana" in text:
+        return
     entries = re.split(r"(?m)(?=^label )", text)
     for index, entry in enumerate(entries):
         match = re.match(r"label (live-(?:amd64|686-pae))\n", entry)
@@ -33,11 +35,13 @@ def syslinux(path):
 
 def grub(path):
     text = path.read_text()
-    pattern = r'(?ms)^menuentry "Live system \(amd64\)" --hotkey=l \{\n.*?^\}'
+    if "ClauxOS Live - Romana" in text:
+        return
+    pattern = r'(?ms)^menuentry "(?P<title>Live system \((?:amd64|686-pae)\))" --hotkey=l \{\n.*?^\}'
     match = re.search(pattern, text)
     if not match:
         raise SystemExit(f"Default GRUB live entry missing from {path}")
-    english = match[0].replace("Live system (amd64)", "ClauxOS Live - English")
+    english = match[0].replace(match["title"], "ClauxOS Live - English")
     romanian = with_romanian(english).replace("ClauxOS Live - English", "ClauxOS Live - Romana")
     romanian = romanian.replace("--hotkey=l", "--hotkey=r")
     path.write_text(text[:match.start()] + english + "\n" + romanian + text[match.end():])
