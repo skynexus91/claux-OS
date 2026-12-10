@@ -1,5 +1,20 @@
 # Matrice de validare ClauxOS 0.3
 
+## Rezultate locale din 10 decembrie 2026
+
+| Verificare | Rezultat observat |
+| --- | --- |
+| Teste unitare | 6 din 6 au trecut în Debian 13 pe WSL 2. |
+| Qt6/QML și biblioteca locală | Încărcare QML, persistența profilului per joc și lansare reală a unui proces Linux. Scurtăturile PlayStation Plus și Remote Play au fost verificate ca destinații Sony. |
+| Windows prin UMU | Un executabil Windows compilat pentru test a rulat prin launcher cu UMU 1.4.4 și UMU-Proton 11.0-2e, a creat prefixul separat și a scris marcajul de succes. Runtime-ul a raportat avertismente grafice în WSL, deci această verificare acoperă executarea programului de test. |
+| Debian 13 amd64 | Launcherul a trecut testul offscreen din chroot-ul imaginii. SquashFS a fost generat. Verificarea ISO și bootul QEMU sunt în curs. |
+| Debian 12 i386 | Instalarea inițială a pachetelor și hook-urile din chroot s-au încheiat. ISO-ul și bootul QEMU sunt în curs. |
+| Servicii externe | Autentificarea în magazine, PlayStation Cloud Streaming, Remote Play și apelul Discord așteaptă verificare în condițiile necesare. |
+
+Pregătirea mediului a inclus Debian WSL 2, QEMU cu KVM și OVMF. O interogare WSL a expirat în timpul buildurilor concurente. Mediul a redevenit accesibil și buildurile au continuat. Fotografia de referință nu a putut fi identificată în materialul salvat, iar paleta rămâne provizorie.
+
+## Matrice pentru validarea de producție
+
 | Flux | Verificare cerută |
 | --- | --- |
 | Debian 13 amd64 Live | BIOS, UEFI și stick pe Intel Core i3-6100U. Confirmă launcherul, GPU, rețeaua și audio. |

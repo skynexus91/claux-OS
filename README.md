@@ -2,6 +2,10 @@
 
 ClauxOS pornește într-o sesiune Xfce cu launcher Qt6/QML. Launcherul are interfață în română și engleză, profiluri offline, bibliotecă configurabilă, diagnostic și acces la clienți și pagini oficiale. Aceasta este o etapă de validare locală.
 
+## Stadiu verificat
+
+ClauxOS 0.3 este în stadiu de preview. Șase teste unitare și testele Qt, lansare Linux și lansare Windows prin UMU-Proton au trecut în Debian 13 pe WSL 2. A trecut și încărcarea launcherului din sistemul de fișiere amd64 pregătit pentru imagine. Bootul Live, instalarea pe disc virtual și repornirea rămân criterii de validare. Matricea din [VALIDARE.md](VALIDARE.md) consemnează rezultatele pe fiecare flux.
+
 ## Construire și verificare
 
 Gazdă de build Debian 13 amd64, acces root și director de build pe un sistem de fișiere Linux. În WSL 2, folosește un director sub `/var/tmp` pentru build. Sursa și destinația ISO pot fi pe NTFS. Scriptul folosește arhivele semnate Debian ale ediției alese. Pachetele din acele arhive se actualizează în timp, deci conținutul imaginilor poate varia între builduri.
